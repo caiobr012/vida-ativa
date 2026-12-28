@@ -100,3 +100,4 @@ h2.sec{margin:28px 0 6px}.lb{font-size:14px;font-weight:500;color:var(--mut);mar
 .play.sem3d,.play.sem3d~.ang,.play.sem3d~.pl{display:none!important}.av3d{padding:32px 20px;text-align:center;color:var(--mut)}
 #toast{inset:auto;left:50%;bottom:92px;margin:0;border:0}
 .alb{min-height:min(84dvh,640px)}.alr{display:grid;gap:8px;align-content:start}.alr [aria-selected=true]{background:var(--in);border-radius:10px;padding-inline:10px}.alr .list b{font-weight:600}.alv{padding:18px 0;text-align:center}
+.pas{display:flex;gap:8px;margin-top:6px}.pas .btn{width:52px;flex:none;padding:0;font-size:22px}.pas .cq{flex:1;min-width:0;margin:0;text-align:center}.cpg:empty{display:none}
