@@ -1,0 +1,28 @@
+import { q, Erro, rota, usuario, novoId, limite } from './_lib.js';
+const txt = (v, n) => String(v ?? '').slice(0, n);
+const num = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.min(1e6, Math.max(0, n)) : 0; };
+const lista = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []);
+const cod = (v) => { const s = txt(v, 40); if (!/^[a-z0-9_]+$/i.test(s)) throw new Erro(400, 'Pedido inválido.'); return s; };
+// Só entra no link o que está listado aqui. Percurso, observações e medidas nunca saem.
+const FORMA = {
+  ficha: (d) => ({ nome: txt(d.nome, 80), it: lista(d.it, 60).map((i) => ({ ex: cod(i.ex), meta: txt(i.meta, 80), bi: i.bi ? 1 : 0 })) }),
+  treino: (d) => ({ nome: txt(d.nome, 80), ini: txt(d.ini, 16), dur: num(d.dur), grp: lista(d.grp, 30).map((g) => lista(g, 10).map(cod)), sets: lista(d.sets, 400).map((s) => ({ ex: cod(s.ex), kg: num(s.kg), reps: num(s.reps), t: txt(s.t, 6) })) }),
+  atividade: (d) => ({ mod: cod(d.mod), nome: txt(d.nome, 60), ini: txt(d.ini, 16), dur: num(d.dur), dist: num(d.dist), elev: num(d.elev) }),
+};
+export default rota(async (req) => {
+  const id = txt(req.query.id, 40);
+  if (req.method === 'GET' && id) {
+    const [l] = await q('select l.tipo,l.conteudo as dados,u.nome as autor from links l join usuarios u on u.id=l.usuario where l.id=$1', [id]);
+    if (!l) throw new Erro(404, 'Este link não existe ou foi desativado por quem compartilhou.');
+    return l;
+  }
+  const u = await usuario(req);
+  if (req.method === 'GET') return { links: await q("select id,tipo,ref,conteudo->>'nome' as nome,criado_em from links where usuario=$1 order by criado_em desc", [u.id]) };
+  if (req.method === 'DELETE') { await q('delete from links where id=$1 and usuario=$2', [id, u.id]); return { ok: true }; }
+  if (req.method !== 'POST') throw new Erro(405, 'Método não aceito.');
+  const { tipo, ref, dados } = req.body;
+  if (!Object.hasOwn(FORMA, tipo) || !dados || typeof dados !== 'object' || !ref) throw new Erro(400, 'Pedido inválido.');
+  await limite('link:' + u.id, 60, 60);
+  const [l] = await q('insert into links(id,usuario,tipo,ref,conteudo) values ($1,$2,$3,$4,$5) on conflict (usuario,tipo,ref) do update set conteudo=excluded.conteudo returning id', [novoId(), u.id, tipo, txt(ref, 60), JSON.stringify(FORMA[tipo](dados))]);
+  return l;
+});
