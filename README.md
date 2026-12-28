@@ -12,6 +12,7 @@ App de treino e saúde: fichas, registro de séries, calendário, evolução e a
 | `public/medidas.js` | Medidas caseiras (colher, fatia, unidade) em gramas |
 | `public/rig.js`, `body.js` | Modelo anatômico 3D e o movimento de cada exercício |
 | `public/nucleo.js` | Utilidades, estado, gráficos e janelas |
+| `public/modelos.js` | Treinos prontos para salvar |
 | `public/timer.js` | Timer do treino, avisos e controles na tela bloqueada |
 | `public/conta.js` | Conta e sincronização entre aparelhos |
 | `public/telas.js`, `acoes.js` | Telas e o que acontece em cada toque |

@@ -106,7 +106,7 @@ const AC={
  iniciar:e=>{const p=S.planos.find(x=>x.id===e.id);if(!p.it.length)return toast('Esta ficha está vazia.');start(p.nome,p.it,p.id,p.tm)},livre:()=>start('Treino livre',[],null),
  mais1:()=>{const L=S.live,g=grupos(L.it)[U.live];for(const k of g){const s=L.it[k].sets.at(-1);if(!(s.reps>0)){toast('Informe as repetições antes de adicionar outra.');$(`[data-ls=reps][data-k="${k}"][data-j="${L.it[k].sets.length-1}"]`)?.focus();return}}const o=Timer.onde(),no=o&&o.g===U.live;for(const k of g){const x=L.it[k],s=x.sets.at(-1);delete s.auto;x.sets.push({kg:s.kg,reps:s.reps,t:'',...(no?{man:1}:{})})}if(no&&o.t.r+1>=o.n){o.x0.n=o.t.r+2;if(o.t.f==='fim')return Timer.comeca(o.gr[0],o.t.r+1)}Timer.mudou()},
  esom:e=>{S.user.som=e.v;save();const f=espera;espera=null;f?f():fechar()},tprox:()=>Timer.proximo(),tvolta:()=>Timer.volta(),tpula:()=>Timer.pulaEx(),tmais:()=>Timer.mais(15),tassume:()=>Timer.assume(),tcomeca:e=>Timer.comeca(+e.v),tajuste:()=>show(ajusteJ),
- novo:()=>folha('O que você quer criar?',[['Treino, com várias fichas','dumbbell','treino'],['Ficha','plus','editar']]),
+ novo:()=>folha('O que você quer criar?',[['Treino, com várias fichas','dumbbell','treino'],['Usar um treino pronto','copy','modelos'],['Ficha','plus','editar']]),
  treino:e=>{const t=S.treinos.find(x=>x.id===e.id);W=t?{...t,fichas:fichasDe(t).map(p=>p.id)}:{id:'',nome:'',fichas:[]};show(treinoJ,0,dl.open)},
  maistreino:e=>folha('Opções do treino',[['Editar','edit','treino',{id:e.id}],['Compartilhar','share','compart',{t:'plano',id:e.id}],['Excluir','trash','texc',{id:e.id},'dn']]),
  texc:(e,el)=>{if(!sure(el,'tx','Excluir? As fichas ficam.'))return;S.treinos=S.treinos.filter(t=>t.id!==e.id);fechar();up();toast('Treino excluído. As fichas continuam salvas.')},
@@ -127,8 +127,11 @@ const AC={
  conta:e=>{if(!e.troca&&!dl.open)depois=null;show(contaJ(e.v),0,!!e.troca)},sair:async()=>{try{await Conta.sair();location.hash='inicio';render()}catch(e){toast(e.message)}},trocasenha:()=>show(senhaJ),esqueci:()=>show(recJ),excluirconta:()=>show(excluirJ),
  compart:e=>compart(e.t,e.id),copiarurl:()=>copia($('.url',dl).value,'Link copiado'),mandar:e=>navigator.share({title:e.t,url:$('.url',dl).value}).catch(()=>{}),links:abrirLinks,
  dellink:async(e,el)=>{if(!sure(el,'l'+e.id,'Desativar?'))return;try{await Conta.api('DELETE','/api/links?id='+e.id);voltar();toast('Link desativado')}catch(x){toast(x.message)}},
- salvarlink:()=>{const d=U.link.dados;if(S.demo)S=blank();S.ok=1;const nova=f=>{const id=uid();S.planos.push({id,nome:f.nome,tm:f.tm,dias:[],it:f.it.map(({ex,meta,bi,n,d,s})=>({ex,meta,bi,n,d,s}))});return id},pl=U.link.tipo==='plano';if(pl)S.treinos.push({id:uid(),nome:d.nome,fichas:d.fichas.map(nova)});else nova(d);save();location.hash='treinos';toast(pl?'Treino salvo com todas as fichas':'Ficha salva nos seus treinos')}
+ salvarlink:()=>{const d=U.link.dados;U.link.tipo==='plano'?guardaTreino(d):guardaTreino(null,d)},
+ modelos:()=>show(modelosJ),modelo:e=>show(modeloJ(+e.v)),salvarmodelo:e=>guardaTreino(MODELOS[+e.v])
 };
+// copia para a conta um treino inteiro ou uma ficha só, vindos de um link ou de um modelo
+function guardaTreino(t,ficha){if(S.demo)S=blank();S.ok=1;const nova=f=>{const id=uid();S.planos.push({id,nome:f.nome,tm:f.tm,dias:f.dias||[],it:f.it.map(({ex,meta,bi,n,d,s})=>({ex,meta,bi,n,d,s}))});return id};if(t)S.treinos.push({id:uid(),nome:t.nome,fichas:t.fichas.map(nova)});else nova(ficha);fechar();save();if(cur()==='treinos')render();else location.hash='treinos';toast(t?'Treino salvo com todas as fichas':'Ficha salva nos seus treinos')}
 const copia=(t,ok)=>navigator.clipboard.writeText(t).then(()=>toast(ok),()=>toast('O navegador não permitiu copiar.'));
 const escolher=cb=>{zeraF();escolha={ids:[],cb};show(pickJ,1)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){const f=AC[b.dataset.a];f&&f({...b.dataset},b);return}
