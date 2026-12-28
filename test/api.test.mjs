@@ -65,3 +65,28 @@ test('excluir a conta apaga tudo', async () => {
   assert.equal((await X('GET', '/api/links?id=' + id)).s, 404);
   assert.equal((await A('GET', '/api/auth')).b.usuario, null);
 });
+
+test('senha esquecida: código do README vale uma vez e derruba as outras sessões', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { q } = await import('../api/_lib.js');
+  const sql = (await readFile(new URL('../README.md', import.meta.url), 'utf8')).match(/```sql\n([\s\S]*?)```/)[1];
+  const mail = `rec${Date.now()}@t.dev`, C = cliente(), D = cliente();
+  assert.equal((await C('POST', '/api/auth?acao=criar', { nome: 'Rec', email: mail, senha: 'antiga123', aceito: true })).s, 200);
+  assert.deepEqual(await q(sql.replace('EMAIL', 'ninguem@t.dev')), []);
+  const velho = (await q(sql.replace('EMAIL', mail)))[0].codigo, [{ codigo }] = await q(sql.replace('EMAIL', mail));
+  assert.match(codigo, /^[0-9A-F]{12}$/);
+  const rec = (x) => D('POST', '/api/auth?acao=recuperar', { email: mail, codigo, nova: 'nova12345', ...x });
+  assert.equal((await rec({ codigo: velho })).s, 400);
+  assert.equal((await rec({ codigo: '' })).s, 400);
+  assert.equal((await rec({ email: 'outra@t.dev' })).s, 400);
+  assert.equal((await rec({ nova: 'curta' })).s, 400);
+  assert.equal((await rec({ codigo: ' ' + codigo.toLowerCase() + ' ' })).s, 200);
+  assert.equal((await D('GET', '/api/auth')).b.usuario.email, mail);
+  assert.equal((await C('GET', '/api/auth')).b.usuario, null);
+  assert.equal((await rec()).s, 400);
+  assert.equal((await C('POST', '/api/auth?acao=entrar', { email: mail, senha: 'antiga123' })).s, 401);
+  assert.equal((await C('POST', '/api/auth?acao=entrar', { email: mail, senha: 'nova12345' })).s, 200);
+  const [v] = await q(sql.replace('EMAIL', mail));
+  await q("update recuperacoes set expira=now()-interval '1 second'");
+  assert.equal((await rec({ codigo: v.codigo })).s, 400);
+});

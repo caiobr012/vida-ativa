@@ -38,6 +38,11 @@ create table if not exists links (
   criado_em timestamptz not null default now(),
   unique (usuario, tipo, ref)
 );
+create table if not exists recuperacoes (
+  usuario uuid primary key references usuarios(id) on delete cascade,
+  codigo text not null,
+  expira timestamptz not null
+);
 create table if not exists tentativas (chave text not null, quando timestamptz not null default now());
 create index if not exists tentativas_i on tentativas (chave, quando);
 `;
@@ -67,7 +72,8 @@ export async function confere(senha, guardada) {
 }
 
 // ---------- sessão
-const DIAS = 60, hash = (t) => createHash('sha256').update(t).digest('hex');
+const DIAS = 60;
+export const hash = (t) => createHash('sha256').update(t).digest('hex');
 const seguro = (req) => (req.headers['x-forwarded-proto'] || '').startsWith('https');
 const nomeCookie = (req) => (seguro(req) ? '__Host-va' : 'va');
 const gravar = (req, res, v, max) =>

@@ -27,6 +27,25 @@ O app funciona sem banco, com os dados só no navegador. Para ativar as contas:
 
 As tabelas são criadas sozinhas no primeiro acesso.
 
+## Senha esquecida
+
+No Neon, abra **SQL Editor**, troque `EMAIL` pelo e-mail da conta (em minúsculas) e rode:
+
+```sql
+with c as (
+  select upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12)) as codigo
+), r as (
+  insert into recuperacoes (usuario, codigo, expira)
+  select u.id, encode(sha256(convert_to(c.codigo, 'UTF8')), 'hex'), now() + interval '15 minutes'
+  from c, usuarios u where u.email = 'EMAIL'
+  on conflict (usuario) do update set codigo = excluded.codigo, expira = excluded.expira
+  returning usuario
+)
+select codigo from c where exists (select 1 from r);
+```
+
+O resultado é um código que vale uma vez, por 15 minutos. No app: **Entrar > Esqueci minha senha**. Só gere o código para quem você tem certeza que é o dono da conta.
+
 ## Rodar no computador
 
 ```bash
@@ -50,6 +69,6 @@ DATABASE_URL=postgres://... npm test      # use um banco de teste
 
 ## Ainda não tem
 
-- Recuperação de senha por e-mail (precisa de um serviço de envio).
+- Recuperação de senha por e-mail, sem depender de quem administra o banco (precisa de um serviço de envio).
 - Sincronização automática com o Strava. Por enquanto, importe GPX ou TCX.
 - Valores nutricionais e textos dos exercícios precisam de revisão profissional.

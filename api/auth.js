@@ -1,4 +1,4 @@
-import { q, Erro, rota, cifrar, confere, abrirSessao, fecharSessao, usuario, limite, ip, tokenHash } from './_lib.js';
+import { q, Erro, rota, cifrar, confere, abrirSessao, fecharSessao, usuario, limite, ip, tokenHash, hash } from './_lib.js';
 const email = (v) => {
   const e = String(v || '').trim().toLowerCase();
   if (e.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw new Erro(400, 'Confira o e-mail.');
@@ -36,6 +36,20 @@ export default rota(async (req, res) => {
       await limite('entrar:' + e, 10, 15);
       const [u] = await q('select * from usuarios where email=$1', [e]);
       if (!(await confere(String(b.senha || '').slice(0, 200), u?.senha))) throw new Erro(401, 'E-mail ou senha incorretos.');
+      await q('delete from tentativas where chave=$1', ['entrar:' + e]);
+      await abrirSessao(req, res, u.id);
+      return pub(u);
+    }
+    case 'recuperar': {
+      // o código é gerado por quem administra o banco (veja o README), vale uma vez e por 15 minutos
+      const e = email(b.email), nova = senha(b.nova), c = String(b.codigo || '').replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 40);
+      await limite('recuperar:' + ip(req), 10, 15);
+      await limite('recuperar:' + e, 10, 15);
+      const cifrada = await cifrar(nova);
+      const [u] = await q(`with r as (delete from recuperacoes r using usuarios u where r.usuario=u.id and u.email=$1 and r.codigo=$2 and r.expira>now() returning r.usuario)
+        update usuarios set senha=$3 from r where usuarios.id=r.usuario returning usuarios.id,usuarios.nome,usuarios.email`, [e, hash(c), cifrada]);
+      if (!u) throw new Erro(400, 'Código inválido ou vencido. Confira o e-mail e o código.');
+      await q('delete from sessoes where usuario=$1', [u.id]);
       await q('delete from tentativas where chave=$1', ['entrar:' + e]);
       await abrirSessao(req, res, u.id);
       return pub(u);
