@@ -96,7 +96,7 @@ const vis=new Set(),io=new IntersectionObserver(es=>es.forEach(e=>{const c=e.tar
 const cv=(ex,o={})=>`<canvas class="${o.play?'play ':''}${o.cl||''}" data-ex="${ex}" ${o.anim?'data-anim':''} ${o.r?`data-r='${JSON.stringify(o.r)}'`:''} ${o.az?`data-az="${o.az}"`:''} role="img" aria-label="${ex==='mapa'?'Modelo anatômico':'Demonstração: '+esc(EX[ex].n)}"></canvas>`;
 const corpo2=(r,cl)=>cv('mapa',{r,cl})+cv('mapa',{r,cl,az:180});
 const rigOk=()=>!!(window.Rig&&Rig.ok);
-function scan(){for(const c of vis)if(!c.isConnected)vis.delete(c);$$('canvas[data-ex]').forEach(c=>{if(!rigOk()){if(!c._no){c._no=1;c.insertAdjacentHTML('afterend','<p class="m" style="padding:10px">Demonstração 3D indisponível neste navegador.</p>');c.remove()}}else if(!c._v){c._v={done:0};io.observe(c)}});const p=player();if(p){plInit(p.dataset.ex);p._k='';const b=p.parentNode.querySelector('[data-a=tocar]');if(b)b.innerHTML=ic(PL.on?'pause':'play')}}
+function scan(){for(const c of vis)if(!c.isConnected)vis.delete(c);$$('canvas[data-ex]').forEach(c=>{if(!rigOk()){if(!c._no){c._no=1;c.classList.add('sem3d');if(c.classList.contains('play'))c.insertAdjacentHTML('afterend','<p class="av3d">A demonstração 3D precisa de WebGL, que está desligado neste navegador. Ative a aceleração de hardware ou use outro navegador.</p>')}}else if(!c._v){c._v={done:0};io.observe(c)}});const p=player();if(p){plInit(p.dataset.ex);p._k='';const b=p.parentNode.querySelector('[data-a=tocar]');if(b)b.innerHTML=ic(PL.on?'pause':'play')}}
 const ez=x=>x*x*(3-2*x),CY=4.2;
 const phase=s=>{const u=(s%CY)/CY;return u<.34?ez(u/.34):u<.42?1:u<.90?1-ez((u-.42)/.48):0};
 const PL={ex:'',on:true,s:0,sp:1,az:0,el:0,taz:0,tel:0,scrub:0};
