@@ -12,6 +12,7 @@ App de treino e saúde: fichas, registro de séries, calendário, evolução e a
 | `public/medidas.js` | Medidas caseiras (colher, fatia, unidade) em gramas |
 | `public/rig.js`, `body.js` | Modelo anatômico 3D e o movimento de cada exercício |
 | `public/nucleo.js` | Utilidades, estado, gráficos e janelas |
+| `public/timer.js` | Timer do treino, avisos e controles na tela bloqueada |
 | `public/conta.js` | Conta e sincronização entre aparelhos |
 | `public/telas.js`, `acoes.js` | Telas e o que acontece em cada toque |
 | `api/` | Funções da Vercel: conta (`auth`), registros (`dados`) e compartilhamento (`links`) |
@@ -38,7 +39,7 @@ DATABASE_URL=postgres://... npm test      # use um banco de teste
 
 - Senhas guardadas com scrypt, e sessão em cookie que o JavaScript não lê.
 - Cada conta só acessa os próprios registros.
-- Um link mostra só a ficha ou o resultado escolhido. Percurso, observações e medidas nunca entram.
+- Um link mostra só o treino, a ficha ou o resultado escolhido. Percurso, observações e medidas nunca entram.
 - Excluir a conta apaga registros e links.
 
 ## Fontes dos alimentos

@@ -3,9 +3,13 @@ const txt = (v, n) => String(v ?? '').slice(0, n);
 const num = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.min(1e6, Math.max(0, n)) : 0; };
 const lista = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []);
 const cod = (v) => { const s = txt(v, 40); if (!/^[a-z0-9_]+$/i.test(s)) throw new Erro(400, 'Pedido inválido.'); return s; };
+const opc = (o, i) => { for (const c of ['n', 'd', 's']) if (i?.[c] != null) o[c] = Math.min(600, num(i[c])); return o; };
+const itens = (v) => lista(v, 60).map((i) => opc({ ex: cod(i.ex), meta: txt(i.meta, 80), bi: i.bi ? 1 : 0 }, i));
+const ficha = (d) => ({ nome: txt(d.nome, 80), tm: opc({}, d.tm), it: itens(d.it) });
 // Só entra no link o que está listado aqui. Percurso, observações e medidas nunca saem.
 const FORMA = {
-  ficha: (d) => ({ nome: txt(d.nome, 80), it: lista(d.it, 60).map((i) => ({ ex: cod(i.ex), meta: txt(i.meta, 80), bi: i.bi ? 1 : 0 })) }),
+  ficha,
+  plano: (d) => ({ nome: txt(d.nome, 80), fichas: lista(d.fichas, 30).map(ficha) }),
   treino: (d) => ({ nome: txt(d.nome, 80), ini: txt(d.ini, 16), dur: num(d.dur), grp: lista(d.grp, 30).map((g) => lista(g, 10).map(cod)), sets: lista(d.sets, 400).map((s) => ({ ex: cod(s.ex), kg: num(s.kg), reps: num(s.reps), t: txt(s.t, 6) })) }),
   atividade: (d) => ({ mod: cod(d.mod), nome: txt(d.nome, 60), ini: txt(d.ini, 16), dur: num(d.dur), dist: num(d.dist), elev: num(d.elev) }),
 };
