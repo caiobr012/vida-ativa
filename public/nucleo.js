@@ -15,11 +15,11 @@ const I={ch:'<path d="M6 9l6 6 6-6"/>',grip:'<path d="M8 6h.01M8 12h.01M8 18h.01
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const dot=(i,c)=>`<span class="dot" style="--c:var(--${c})">${ic(i)}</span>`;
 const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#2a68e6"/><path d="M6 17h5l3-8 5 14 3-8 1 2h4" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;try{t.hidePopover();t.showPopover()}catch(e){}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
 
 // ---------- estado
 const KEY='vidaativa2';
-const blank=()=>({user:{nome:'',nasc:'',agua:2500,kcal:2400,prot:150,theme:''},med:[],marcos:[],planos:[],sess:[],ativ:[],agenda:[],ref:[],agua:[],live:null,demo:false});
+const blank=()=>({user:{nome:'',nasc:'',agua:2500,kcal:2400,prot:150,theme:''},med:[],marcos:[],planos:[],sess:[],ativ:[],agenda:[],ref:[],agua:[],alim:[],live:null,demo:false});
 function demo(){const s=blank();s.demo=true;let k=7;const R=()=>(k=(k*16807)%2147483647)/2147483647,T=now(),D=n=>add(T,-n),at=(d,h,m)=>{const x=new Date(d);x.setHours(h,m,0,0);return x};
  s.planos=[{id:'pa',nome:'Treino A: peito e tríceps',dias:[1],it:[['supino',4,8,60],['inclinado',3,10,22],['crucifixo',3,12,14],['pulley',3,12,25],['testa',3,10,20]]},{id:'pb',nome:'Treino B: costas e bíceps',dias:[3],it:[['puxada',4,10,55],['remadacurvada',3,8,50],['remadabaixa',3,12,50],['roscadireta',3,10,25],['roscamartelo',3,12,12]]},{id:'pc',nome:'Treino C: pernas e ombros',dias:[5],it:[['agachamento',4,8,80],['legpress',3,12,160],['flexora',3,12,35],['panturrilha',4,15,60],['desenvolvimento',3,10,18],['elevlateral',3,15,8]]}].map(p=>({...p,it:p.it.map(([ex,s,r,c])=>({ex,s,r,c,d:90}))}));
  for(let n=92;n>=0;n--){const d=D(n),w=d.getDay(),g=1-n/92*.16;

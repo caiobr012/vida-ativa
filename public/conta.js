@@ -1,7 +1,7 @@
 // Conta e sincronização. O app grava primeiro no aparelho e depois envia para a conta.
 // Se dois aparelhos mudaram os dados, os registros são juntados um a um pelo id.
 const Conta=(()=>{
-const K='vidaativa.conta',LISTAS=['med','marcos','planos','sess','ativ','agenda','ref','agua'];
+const K='vidaativa.conta',LISTAS=['med','marcos','planos','sess','ativ','agenda','ref','agua','alim'];
 let m={};try{m=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 const C={on:null,user:m.user||null};
 // a base precisa ser uma cópia: se dividir listas com S, um registro novo pareceria já sincronizado

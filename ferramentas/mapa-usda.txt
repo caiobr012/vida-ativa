@@ -1,0 +1,165 @@
+Leite integral|Milk, whole, 3.25% milkfat, with added vitamin D
+Leite semidesnatado|Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D
+Leite desnatado|Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)
+Iogurte grego natural integral|Yogurt, Greek, plain, whole milk
+Iogurte grego natural desnatado|Yogurt, Greek, plain, nonfat
+Whey protein concentrado, pó|Beverages, Protein powder whey based
+Whey protein isolado, pó|Beverages, Whey protein powder isolate
+Proteína de soja em pó|Beverages, Protein powder soy based
+Pasta de amendoim|Peanut butter, smooth style, without salt
+Macarrão cozido|Pasta, cooked, without added salt
+Macarrão integral cozido|Pasta, whole-wheat, cooked
+Tortilha de milho|Tortillas, ready-to-bake or -fry, corn
+Pão folha (tortilha de trigo)|Tortillas, ready-to-bake or -fry, flour, refrigerated
+Nachos (chips de tortilha)|Tortilla chips, yellow, plain, salted
+Tilápia assada ou grelhada|Fish, tilapia, cooked, dry heat
+Tilápia crua|Fish, tilapia, raw
+Bacalhau fresco assado|Fish, cod, Atlantic, cooked, dry heat
+Truta assada|Fish, trout, mixed species, cooked, dry heat
+Atum em água, escorrido|Fish, tuna, light, canned in water, drained solids
+Atum em óleo, escorrido|Fish, tuna, light, canned in oil, drained solids
+Sardinha em molho de tomate|Fish, sardine, Pacific, canned in tomato sauce, drained solids with bone
+Quinoa cozida|Quinoa, cooked
+Quinoa crua|Quinoa, uncooked
+Cuscuz marroquino cozido|Couscous, cooked
+Trigo para quibe cozido|Bulgur, cooked
+Cevada cozida|Barley, pearled, cooked
+Painço cozido|Millet, cooked
+Granola caseira|Cereals ready-to-eat, granola, homemade
+Barra de granola|Snacks, granola bars, hard, plain
+Mingau de aveia com água|Cereals, oats, regular and quick, cooked with water, without salt
+Farelo de aveia|Oat bran, raw
+Cream cheese|Cheese, cream
+Queijo cottage|Cheese, cottage, creamed, large or small curd
+Queijo cottage light|Cheese, cottage, lowfat, 1% milkfat
+Queijo feta|Cheese, feta
+Queijo de cabra|Cheese, goat, soft type
+Queijo gorgonzola (azul)|Cheese, blue
+Queijo brie|Cheese, brie
+Queijo gouda|Cheese, gouda
+Queijo provolone|Cheese, provolone
+Queijo cheddar|Cheese, cheddar
+Queijo suíço|Cheese, swiss
+Queijo gruyère|Cheese, gruyere
+Pizza de muçarela|Fast Food, Pizza Chain, 14" pizza, cheese topping, regular crust
+Pizza de calabresa ou pepperoni|Fast Food, Pizza Chain, 14" pizza, pepperoni topping, regular crust
+Pizza com carne e legumes|Fast Food, Pizza Chain, 14" pizza, meat and vegetable topping, regular crust
+Mirtilo (blueberry)|Blueberries, raw
+Framboesa|Raspberries, raw
+Amora|Blackberries, raw
+Cereja|Cherries, sweet, raw
+Damasco seco|Apricots, dried, sulfured, uncooked
+Damasco|Apricots, raw
+Tâmara|Dates, medjool
+Uva-passa|Raisins, dark, seedless
+Cranberry seco|Cranberries, dried, sweetened
+Toranja (grapefruit)|Grapefruit, raw, pink and red and white, all areas
+Nectarina|Nectarines, raw
+Lichia|Litchis, raw
+Homus|Hummus, commercial
+Tahine|Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)
+Milho verde cozido|Corn, sweet, yellow, cooked, boiled
+Grão-de-bico cozido|Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled
+Ervilha verde cozida|Peas, green, cooked, boiled, drained
+Edamame cozido|Edamame, frozen, prepared
+Hambúrguer no pão, simples|Fast foods, hamburger, single, regular patty, with condiments
+X-burger (cheeseburger)|Fast foods, cheeseburger, single, regular patty, with condiments
+X-burger duplo|Fast foods, cheeseburger, double, regular patty, with condiments
+X-salada|Fast foods, cheeseburger, single, regular patty, with condiments and vegetables
+Batata frita de lanchonete|Fast foods, potato, french fried in vegetable oil
+Anéis de cebola fritos|Fast foods, onion rings, breaded and fried
+Nuggets de frango|Fast foods, chicken, breaded and fried, boneless pieces, plain
+Sanduíche de frango empanado|Fast foods, chicken fillet sandwich, plain with pickles
+Burrito de feijão e carne|Fast foods, burrito, with beans and beef
+Sanduíche de presunto e salada|Fast foods, submarine sandwich, ham on white bread with lettuce and tomato
+Purê de batata|Potatoes, mashed, home-prepared, whole milk and butter added
+Batata assada com casca|Potatoes, baked, flesh and skin, without salt
+Bebida de amêndoa sem açúcar|Beverages, almond milk, unsweetened, shelf stable
+Bebida de arroz|Beverages, rice milk, unsweetened
+Bebida de soja com chocolate|Soymilk, chocolate, unfortified
+Ovo mexido|Egg, whole, cooked, scrambled
+Ovo pochê|Egg, whole, cooked, poached
+Omelete simples|Egg, whole, cooked, omelet
+Peito de peru fatiado|Turkey breast, sliced, prepackaged
+Frango moído refogado|Chicken, ground, crumbles, cooked, pan-browned
+Bacon frito|Pork, cured, bacon, pre-sliced, cooked
+Salsicha|Frankfurter, meat, heated
+Pastrami|Pastrami, beef, 98% fat-free
+Pato assado com pele|Duck, domesticated, meat and skin, cooked, roasted
+Camarão cozido|Crustaceans, shrimp, cooked
+Camarão empanado frito|Crustaceans, shrimp, mixed species, cooked, breaded and fried
+Lagosta cozida|Crustaceans, lobster, northern, cooked, moist heat
+Kani (surimi)|Crustaceans, crab, alaska king, imitation, made from surimi
+Lula frita|Mollusks, squid, mixed species, cooked, fried
+Polvo cozido|Mollusks, octopus, common, cooked, moist heat
+Mexilhão cozido|Mollusks, mussel, blue, cooked, moist heat
+Ostra crua|Mollusks, oyster, eastern, wild, raw
+Ketchup|Catsup
+Molho barbecue|Sauce, barbecue
+Molho pesto|Sauce, pesto, ready-to-serve, refrigerated
+Molho teriyaki|Sauce, teriyaki, ready-to-serve
+Molho inglês|Sauce, worcestershire
+Molho tártaro|Sauce, tartar, ready-to-serve
+Molho de pimenta|Sauce, ready-to-serve, pepper or hot
+Molho branco|Sauce, homemade, white, medium
+Energético|Beverages, Energy drink, RED BULL
+Energético sem açúcar|Beverages, Energy drink, RED BULL, sugar free, with added caffeine
+Refrigerante cola zero|Beverages, carbonated, low calorie, cola or pepper-type, with aspartame
+Café expresso|Beverages, coffee, brewed, espresso, restaurant-prepared
+Vinho tinto|Alcoholic beverage, wine, table, red
+Vinho branco|Alcoholic beverage, wine, table, white
+Vinho rosé|Alcoholic beverages, wine, rose
+Cerveja light|Alcoholic beverage, beer, light
+Vodca|Alcoholic beverage, distilled, vodka, 80 proof
+Uísque|Alcoholic beverage, distilled, whiskey, 86 proof
+Saquê|Alcoholic beverage, rice (sake)
+Amêndoa crua|Nuts, almonds
+Castanha-de-caju crua|Nuts, cashew nuts, raw
+Avelã|Nuts, hazelnuts or filberts
+Macadâmia|Nuts, macadamia nuts, raw
+Noz-pecã|Nuts, pecans
+Pistache torrado|Nuts, pistachio nuts, dry roasted, without salt added
+Mix de castanhas|Nuts, mixed nuts, oil roasted, without peanuts, without salt added
+Chia|Seeds, chia seeds, dried
+Semente de abóbora|Seeds, pumpkin and squash seed kernels, dried
+Semente de girassol|Seeds, sunflower seed kernels, dried
+Cheesecake|Cake, cheesecake
+Bolo de chocolate com cobertura|Cake, chocolate, commercially prepared with chocolate frosting, in-store bakery
+Cookie com gotas de chocolate|Cookies, chocolate chip, made with butter
+Chocolate branco|Candies, white chocolate
+Marshmallow|Candies, marshmallows
+Geleia de frutas|Jams and preserves
+Xarope de bordo (maple)|Syrups, maple
+Missô|Miso
+Aspargo cozido|Asparagus, cooked, boiled, drained
+Alcachofra cozida|Artichokes, (globe or french), cooked, boiled, drained
+Couve-de-bruxelas cozida|Brussels sprouts, cooked, boiled, drained, without salt
+Kale (couve crespa)|Kale, raw
+Gengibre|Ginger root, raw
+Bagel|Bagels, plain, without calcium propionate
+Pão naan|Bread, naan, plain, refrigerated
+Pão sírio (pita)|Bread, pita, white
+Pão sírio integral|Bread, pita, whole-wheat
+Pão de centeio|Bread, rye
+Pão multigrãos|Bread, multi-grain
+Pão italiano|Bread, Italian
+Pão de forma branco|Bread, white
+Pão de hambúrguer ou cachorro-quente|Rolls, hamburger or hotdog, plain
+Cogumelo cru|~^Mushrooms, white, raw$
+Shimeji ou cogumelo ostra|~^Mushrooms, oyster, raw$
+Shiitake cozido|~^Mushrooms, shiitake, cooked, without salt$
+Croissant|~^Croissants, butter$
+Donut|~^Doughnuts, yeast-leavened, glazed
+Sorvete de creme|~^Ice creams, vanilla$
+Sorvete de chocolate|~^Ice creams, chocolate$
+Óleo de coco|~^Oil, coconut$
+Manteiga clarificada (ghee)|~^Butter, Clarified|^Butter oil, anhydrous
+Vinagre balsâmico|~^Vinegar, balsamic$
+Mostarda|~^Mustard, prepared, yellow$
+Arroz japonês cozido (sushi)|~^Rice, white, short-grain, .*cooked
+Macarrão de arroz cozido|~^Rice noodles, cooked$
+Alga nori|~^Seaweed, laver, raw$
+Panqueca|~^Pancakes, plain
+Waffle|~^Waffles, plain
+Molho caesar|~^Salad dressing, caesar
+Carne de cordeiro assada|~^Lamb.*leg.*cooked, roasted

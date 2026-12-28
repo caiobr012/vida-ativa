@@ -310,6 +310,6 @@ natacao:{n:'Natação',c:'teal',i:'waves',d:1,f:[['estilo','Estilo',''],['local'
 outra:{n:'Outra',c:'grey',i:'activity',f:[['nome','Qual atividade','']]}
 };
 const MED={peso:['Peso','kg'],altura:['Altura','cm'],cintura:['Cintura','cm'],abdomen:['Abdômen','cm'],quadril:['Quadril','cm'],torax:['Tórax','cm'],bracoD:['Braço direito','cm'],bracoE:['Braço esquerdo','cm'],coxaD:['Coxa direita','cm'],coxaE:['Coxa esquerda','cm'],pantD:['Panturrilha direita','cm'],pantE:['Panturrilha esquerda','cm']};
-// por 100 g: kcal, proteína, carboidrato, gordura
+// nomes usados nos primeiros registros e nos dados de exemplo; o catálogo está em alimentos.js
 const FOOD={'Arroz branco cozido':[128,2.5,28.1,.2],'Feijão carioca cozido':[76,4.8,13.6,.5],'Peito de frango grelhado':[159,32,0,2.5],'Patinho grelhado':[219,35.9,0,7.3],'Ovo cozido':[146,13.3,.6,9.5],'Batata-doce cozida':[77,.6,18.4,.1],'Mandioca cozida':[125,.6,30.1,.3],'Pão francês':[300,8,58.6,3.1],'Aveia em flocos':[394,13.9,66.6,8.5],'Banana-prata':[98,1.3,26,.1],'Maçã':[56,.3,15.2,0],'Iogurte natural':[51,4.1,1.9,3],'Tomate':[15,1.1,3.1,.2],'Azeite de oliva':[884,0,0,100],'Castanha-do-brasil':[643,14.5,15.1,63.5]};
 const REF=['Café da manhã','Almoço','Lanche','Jantar'];

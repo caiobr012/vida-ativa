@@ -7,7 +7,8 @@ App de treino e saúde: fichas, registro de séries, calendário, evolução e a
 | Pasta | O que tem |
 |---|---|
 | `public/` | O app, sem etapa de build |
-| `public/data.js` | Catálogo com 247 exercícios, músculos, modalidades e alimentos |
+| `public/data.js` | Catálogo com 247 exercícios, músculos, modalidades |
+| `public/alimentos.js` | Alimentos por 100 g, gerados por `ferramentas/alimentos.py` |
 | `public/rig.js`, `body.js` | Modelo anatômico 3D e o movimento de cada exercício |
 | `public/nucleo.js` | Utilidades, estado, gráficos e janelas |
 | `public/conta.js` | Conta e sincronização entre aparelhos |
@@ -38,6 +39,11 @@ DATABASE_URL=postgres://... npm test      # use um banco de teste
 - Cada conta só acessa os próprios registros.
 - Um link mostra só a ficha ou o resultado escolhido. Percurso, observações e medidas nunca entram.
 - Excluir a conta apaga registros e links.
+
+## Fontes dos alimentos
+
+- Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição revisada e ampliada. Campinas: NEPA/UNICAMP, 2011.
+- USDA FoodData Central, SR Legacy (domínio público), lido da compilação da TempoLife (tempolife.app, CC-BY-4.0).
 
 ## Ainda não tem
 
