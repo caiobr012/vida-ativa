@@ -31,5 +31,7 @@ C.sair=async()=>{if(m.sujo)await subir();if(m.sujo)throw new Error('Ainda há re
 C.limpar=()=>{C.user=null;m={};S=blank();saveLocal();guardar()};
 C.nome=u=>{C.user=m.user=u;guardar()};
 C.pendente=()=>!!m.sujo;
+// envia já o que falta, sem esperar o intervalo
+C.agora=async()=>{for(let i=0;i<40&&rodando;i++)await new Promise(r=>setTimeout(r,100));await subir()};
 addEventListener('online',()=>subir());document.addEventListener('visibilitychange',()=>document.hidden?subir():baixar());
 return C})();

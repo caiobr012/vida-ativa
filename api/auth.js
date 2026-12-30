@@ -1,4 +1,4 @@
-import { q, Erro, rota, cifrar, confere, abrirSessao, fecharSessao, usuario, limite, ip, tokenHash, hash } from './_lib.js';
+import { q, Erro, rota, cifrar, confere, abrirSessao, fecharSessao, usuario, limite, ip, tokenHash, hash, passarLigas } from './_lib.js';
 const email = (v) => {
   const e = String(v || '').trim().toLowerCase();
   if (e.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw new Erro(400, 'Confira o e-mail.');
@@ -14,7 +14,7 @@ const nome = (v) => {
   if (!n) throw new Erro(400, 'Informe seu nome.');
   return n;
 };
-const pub = (u) => ({ usuario: u && { id: u.id, nome: u.nome, email: u.email } });
+const pub = async (u) => ({ usuario: u && { id: u.id, nome: u.nome, email: u.email, foto: (await q('select v from fotos where usuario=$1', [u.id]))[0]?.v || null } });
 
 export default rota(async (req, res) => {
   if (req.method === 'GET') { await q('select 1'); return pub(await usuario(req, false)); }
@@ -72,6 +72,7 @@ export default rota(async (req, res) => {
       const u = await usuario(req);
       await limite('senha:' + u.id, 10, 15);
       if (!(await confere(String(b.senha || '').slice(0, 200), u.senha))) throw new Erro(400, 'A senha não confere.');
+      await passarLigas(u.id);
       await q('delete from usuarios where id=$1', [u.id]);
       await fecharSessao(req, res);
       return { ok: true };

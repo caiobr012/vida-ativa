@@ -1,9 +1,9 @@
 // Telas do app. Cada função de V devolve o HTML de uma rota.
 const U={cm:new Date(now().getFullYear(),now().getMonth(),1),cd:today(),cv:'mes',cf:'',lg:'',lm:'',le:'',lq:'',lf:'',lfil:0,lmap:0,medT:'peso',per:90,aper:30,af:'',fd:today(),live:0,sub:'',det:{}};
-const ROT={inicio:['Início','home'],treinos:['Treinos','dumbbell'],calendario:['Calendário','cal'],evolucao:['Evolução','trend'],perfil:['Perfil','user']};
+const ROT={inicio:['Início','home'],treinos:['Treinos','dumbbell'],calendario:['Calendário','cal'],evolucao:['Evolução','trend'],perfil:['Perfil','user'],pump:['PumpGame','trofeu']};
 const SUB={exercicios:'treinos',atividades:'treinos',sessao:'treinos',marcos:'evolucao',analises:'evolucao',nutricao:'inicio'};
 const LINK=(location.pathname.match(/^\/s\/([\w-]{8,40})$/)||[])[1];
-const cur=()=>{const h=location.hash.slice(1);return ROT[h]||SUB[h]?h:LINK&&!h?'link':'inicio'};
+const cur=()=>{const h=location.hash.slice(1);return ROT[h]||SUB[h]?h:LINK&&!h?'link':!h&&location.pathname.startsWith('/l/')?'convite':'inicio'};
 const abas=(a,itens)=>`<div class="tabs">${itens.map(([h,l])=>`<a href="#${h}" ${a===h?'aria-current="page"':''}>${l}</a>`).join('')}</div>`;
 const topo=(t,acao='',sub='')=>`<div class="top"><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div>${acao}</div>`;
 // seção que abre sob demanda e lembra se estava aberta
@@ -158,7 +158,7 @@ V.analises=()=>{const n=+U.aper,A=all().filter(a=>a.ini>=since(n)),B=all().filte
  ${det('sm','Por modalidade',ms.map(([k,v])=>`<div class="hb"><span>${MOD[k].n}</span><span class="bar" style="--c:var(--${MOD[k].c})"><i style="width:${v/mm*100}%"></i></span><span class="num">${v}</span></div>`).join(''))}`:vazio('Sem atividades neste período.'))};
 
 V.perfil=()=>{const u=S.user,c=Conta.user;return topo('Perfil')
- +`<section class="card">${c?`<div class="row sp nw"><div><h2>${esc(c.nome)}</h2><p class="m">${esc(c.email)}</p></div><button class="btn" data-a="sair">Sair</button></div>`:Conta.on?`<h2>Guarde seus treinos em uma conta</h2><p class="m">Use em qualquer aparelho e compartilhe fichas e resultados.</p><div class="row" style="margin-top:14px"><button class="btn pri" data-a="conta" data-v="criar">Criar conta</button><button class="btn" data-a="conta" data-v="entrar">Entrar</button></div>`:`<h2>Seus dados estão neste aparelho</h2><p class="m">As contas ainda não foram ativadas neste site. Por enquanto, tudo fica salvo só neste navegador.</p>`}</section>
+ +`<section class="card">${c?`<div class="row nw pf"><button data-a="foto" aria-label="${c.foto?'Trocar':'Colocar'} foto de perfil">${av(c,'xg')}</button><div class="g"><h2>${esc(c.nome)}</h2><p class="m">${esc(c.email)}</p><button class="lk" data-a="foto">${c.foto?'Trocar foto':'Colocar foto'}</button></div><button class="btn" data-a="sair">Sair</button></div>`:Conta.on?`<h2>Guarde seus treinos em uma conta</h2><p class="m">Use em qualquer aparelho e compartilhe fichas e resultados.</p><div class="row" style="margin-top:14px"><button class="btn pri" data-a="conta" data-v="criar">Criar conta</button><button class="btn" data-a="conta" data-v="entrar">Entrar</button></div>`:`<h2>Seus dados estão neste aparelho</h2><p class="m">As contas ainda não foram ativadas neste site. Por enquanto, tudo fica salvo só neste navegador.</p>`}</section>
  <div class="list men">${[...(c?[['links','link','Links compartilhados']]:[]),['metas','flag','Metas do dia e preferências'],['importar','upl','Importar do Strava ou relógio'],['exportar','copy','Copiar meus dados'],...(c?[['trocasenha','edit','Trocar a senha']]:[])].map(([a,i,l])=>`<button data-a="${a}">${ic(i)}<b class="g">${l}</b>${ic('r')}</button>`).join('')}</div>
  <p class="row" style="margin-top:20px">${c?'<button class="lk dn" data-a="excluirconta">Excluir minha conta</button>':'<button class="lk dn" data-a="zerar">Apagar os dados deste aparelho</button>'}</p>`};
 

@@ -1,0 +1,104 @@
+// Precisa de DATABASE_URL apontando para um banco de teste.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { servidor } from './servidor.mjs';
+import { q } from '../api/_lib.js';
+import { mais, segunda, hojeEm } from '../api/_pontos.js';
+await new Promise((r) => servidor.listen(0, r));
+const base = `http://localhost:${servidor.address().port}`;
+test.after(() => { servidor.close(); setTimeout(() => process.exit(), 100).unref(); });
+const pessoa = async (nome) => {
+  let ck = '';
+  const f = async (metodo, url, corpo) => {
+    const r = await fetch(base + url, { method: metodo, headers: { ...(corpo ? { 'content-type': 'application/json' } : {}), cookie: ck }, body: corpo && JSON.stringify(corpo) });
+    const c = r.headers.get('set-cookie'); if (c) ck = c.split(';')[0];
+    const bin = r.headers.get('content-type')?.startsWith('image/');
+    return { s: r.status, b: bin ? Buffer.from(await r.arrayBuffer()) : await r.json(), h: r.headers };
+  };
+  f.id = (await f('POST', '/api/auth?acao=criar', { nome, email: `${nome}${Date.now()}@t.dev`, senha: 'segredo123', aceito: true })).b.usuario.id;
+  f.liga = (acao, x) => f('POST', '/api/liga', { acao, ...x });
+  return f;
+};
+const fuso = 'America/Manaus', hoje = hojeEm(fuso), seg = segunda(hoje);
+const corrida = (id, dia, dist = 5) => ({ id, mod: 'corrida', ini: dia + 'T07:00', dur: 30, dist, nota: 'segredo', m: {} });
+const [A, B, C, D, E, X] = await Promise.all(['Ana', 'Bia', 'Caio', 'Davi', 'Eva', 'Xis'].map(pessoa));
+let id, codigo;
+
+test('liga: criar, convite e entrada', async () => {
+  assert.equal((await A.liga('criar', { nome: ' ' })).s, 400);
+  id = (await A.liga('criar', { nome: 'Turma', semanas: 4, fuso })).b.id;
+  const l = (await A('GET', '/api/liga?id=' + id)).b; codigo = l.liga.codigo;
+  assert.equal(l.liga.inicio, hoje); assert.equal(segunda(l.liga.fim), mais(l.liga.fim, -6));
+  assert.equal((await X('GET', '/api/liga?id=' + id)).s, 404);
+  const c = (await X('GET', '/api/liga?convite=' + codigo)).b;
+  assert.deepEqual([c.nome, c.dono, c.n, c.dentro, c.id], ['Turma', 'Ana', 1, false, undefined]);
+  for (const p of [B, C, D, E]) assert.equal((await p.liga('entrar', { codigo })).b.id, id);
+  await B.liga('entrar', { codigo });
+  assert.equal((await A('GET', '/api/liga?id=' + id)).b.membros.length, 5);
+  assert.equal((await X.liga('entrar', { codigo: 'nada' })).s, 404);
+});
+test('pontos vêm dos registros, sem vazar observações, e somem se o treino for apagado', async () => {
+  const dados = { ativ: [corrida('c1', hoje), corrida('velho', '2020-01-01')], sess: [{ id: 's1', ini: hoje + 'T11:00', dur: 40, nome: 'Peito', sets: [{ ex: 'supino', kg: 87, reps: 8 }] }] };
+  assert.equal((await B('PUT', '/api/dados', { rev: 0, dados })).b.rev, 1);
+  let l = (await A('GET', '/api/liga?id=' + id)).b;
+  assert.deepEqual(l.mural.map((f) => [f.u, f.p, f.t]).sort(), [[B.id, 10, 'Corrida'], [B.id, 10, 'Peito']]);
+  assert.ok(!/segredo|87|@t\.dev/.test(JSON.stringify(l)));
+  await B('PUT', '/api/dados', { rev: 1, dados: { ...dados, sess: [] } });
+  l = (await A('GET', '/api/liga?id=' + id)).b; assert.equal(l.feitos.length, 1);
+});
+test('rodada encerrada fica fechada', async () => {
+  const antigo = mais(seg, -10);
+  await q("insert into feitos(usuario,id,dia,modo,pts,bonus,titulo,detalhe) values ($1,'x1',$2,'corrida',10,'[]','Corrida','')", [B.id, antigo]);
+  await B('PUT', '/api/dados', { rev: 2, dados: { ativ: [corrida('c1', hoje), corrida('x1', hoje, 9), corrida('x2', antigo)] } });
+  assert.deepEqual((await q('select id,dia from feitos where usuario=$1 order by id', [B.id])).map((f) => [f.id, f.dia]), [['c1', hoje], ['x1', antigo]]);
+});
+test('escalação: validação, estreia amanhã e segredo da próxima rodada', async () => {
+  const t = (...u) => u.map((p) => ({ u: p.id, m: 'corrida' })), esc = (time) => A.liga('escalar', { id, time, nome: 'Raposas' });
+  assert.equal((await esc({ t: t(B, C) })).s, 400);
+  assert.equal((await esc({ t: t(A, B, C) })).s, 400);
+  assert.equal((await esc({ t: t(B, C, X) })).s, 400);
+  assert.equal((await esc({ t: t(B, C, D), cap: 0, r: t(B)[0] })).s, 400);
+  assert.equal((await esc({ t: [{ u: B.id, m: 'xadrez' }, ...t(C, D)] })).s, 400);
+  assert.equal((await esc({ t: t(B, C, D), cap: 1, r: t(E)[0] })).b.desde, mais(hoje, 1));
+  assert.equal((await esc({ t: t(B, C, E), cap: 9, r: t(D)[0] })).b.desde, mais(hoje, 1));
+  assert.equal((await A('GET', '/api/liga?id=' + id)).b.esc.length, 1);
+  assert.equal((await B('GET', '/api/liga?id=' + id)).b.esc.length, 0);
+  await q('update escalacoes set desde=$2,semana=$3 where liga=$1', [id, hoje, seg]);
+  assert.equal((await B('GET', '/api/liga?id=' + id)).b.esc[0].time.cap, 0);
+  assert.equal((await esc({ t: t(C, D, E) })).b.desde, mais(seg, 7));
+  assert.equal((await B('GET', '/api/liga?id=' + id)).b.esc.length, 1);
+});
+test('reações só de quem está na liga', async () => {
+  const r = (p, emoji, feito = 'c1') => p.liga('reagir', { id, dono: B.id, feito, emoji });
+  assert.equal((await r(X, '🔥')).s, 404); assert.equal((await r(A, '🔥', 'nada')).s, 404);
+  await r(A, '🔥'); await r(A, '👏'); await r(C, '💪');
+  assert.deepEqual((await A('GET', '/api/liga?id=' + id)).b.reac.map((x) => x.e).sort(), ['👏', '💪'].sort());
+  await r(A, '<b>'); assert.equal((await A('GET', '/api/liga?id=' + id)).b.reac.length, 1);
+});
+test('foto: só imagem, visível para a pessoa e para a liga', async () => {
+  const img = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(400, 7), Buffer.from([0xff, 0xd9])]);
+  assert.equal((await B('PUT', '/api/foto', { img: Buffer.from('<svg onload=alert(1)>'.repeat(20)).toString('base64') })).s, 400);
+  const v = (await B('PUT', '/api/foto', { img: img.toString('base64') })).b.foto;
+  assert.ok((await B('PUT', '/api/foto', { img: img.toString('base64') })).b.foto > v);
+  const f = await A('GET', '/api/foto?u=' + B.id);
+  assert.equal(f.h.get('content-type'), 'image/jpeg'); assert.ok(f.b.equals(img)); assert.match(f.h.get('cache-control'), /private/);
+  assert.equal((await X('GET', '/api/foto?u=' + B.id)).s, 404);
+  assert.ok((await B('GET', '/api/auth')).b.usuario.foto > v);
+  assert.equal((await B('DELETE', '/api/foto', {})).b.foto, null);
+  assert.equal((await A('GET', '/api/foto?u=' + B.id)).s, 404);
+});
+test('saída, remoção e troca de dono', async () => {
+  assert.equal((await B.liga('remover', { id, usuario: C.id })).s, 403);
+  assert.equal((await A.liga('remover', { id, usuario: C.id })).s, 200);
+  assert.equal((await C('GET', '/api/liga?id=' + id)).s, 404);
+  const novo = (await A.liga('convite', { id })).b.codigo;
+  assert.equal((await C.liga('entrar', { codigo })).s, 404);
+  assert.equal((await X('GET', '/api/liga?convite=' + novo)).s, 200);
+  assert.equal((await A('POST', '/api/auth?acao=excluir', { senha: 'segredo123' })).s, 200);
+  const l = (await B('GET', '/api/liga?id=' + id)).b;
+  assert.equal(l.liga.dono, B.id); assert.equal(l.membros.length, 3);
+  await B.liga('sair', { id });
+  assert.equal((await q('select 1 from feitos where usuario=$1', [B.id])).length, 0);
+  assert.equal((await D.liga('excluir', { id })).s, 200);
+  assert.equal((await E('GET', '/api/liga?id=' + id)).s, 404);
+});

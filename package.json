@@ -6,7 +6,7 @@
   "engines": { "node": "22.x" },
   "scripts": {
     "dev": "node test/servidor.mjs",
-    "test": "node --test test/api.test.mjs"
+    "test": "node --test test/pontos.test.mjs test/api.test.mjs test/liga.test.mjs"
   },
   "dependencies": { "pg": "^8.13.1" }
 }

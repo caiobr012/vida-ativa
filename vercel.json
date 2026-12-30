@@ -3,7 +3,7 @@
   "framework": null,
   "buildCommand": "",
   "outputDirectory": "public",
-  "rewrites": [{ "source": "/s/:id", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/s/:id", "destination": "/index.html" }, { "source": "/l/:id", "destination": "/index.html" }],
   "headers": [
     {
       "source": "/(.*)",

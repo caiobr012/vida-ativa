@@ -12,6 +12,8 @@ App de treino e saúde: fichas, registro de séries, calendário, evolução e a
 | `public/medidas.js` | Medidas caseiras (colher, fatia, unidade) em gramas |
 | `public/rig.js`, `body.js` | Modelo anatômico 3D e o movimento de cada exercício |
 | `public/nucleo.js` | Utilidades, estado, gráficos e janelas |
+| `public/pump.js`, `public/placar.js` | PumpGame: telas e contas do placar |
+| `api/liga.js`, `api/foto.js`, `api/_pontos.js` | Ligas, fotos de perfil e pontos dos treinos |
 | `public/folha.js` | Folha A4 do treino, em imagem ou PDF |
 | `public/modelos.js` | Treinos prontos para salvar |
 | `public/timer.js` | Timer do treino, avisos e controles na tela bloqueada |

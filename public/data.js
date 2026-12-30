@@ -307,6 +307,7 @@ crossfit:{n:'CrossFit',c:'red',i:'flame',f:[['wod','WOD',''],['rounds','Rounds',
 futebol:{n:'Futebol',c:'amber',i:'ball',f:[['tipo','Tipo (pelada, treino…)',''],['pos','Posição',''],['gols','Gols',''],['ast','Assistências','']]},
 volei:{n:'Vôlei',c:'violet',i:'volley',f:[['sets','Sets',''],['pos','Posição',''],['pts','Pontos','']]},
 natacao:{n:'Natação',c:'teal',i:'waves',d:1,f:[['estilo','Estilo',''],['local','Local','']]},
+escalada:{n:'Escalada',c:'amber',i:'pico',f:[['tipo','Tipo (boulder, via, indoor, rocha)',''],['vias','Vias ou boulders','vias'],['grau','Maior grau (V4, 6a, VIIa)','']]},
 outra:{n:'Outra',c:'grey',i:'activity',f:[['nome','Qual atividade','']]}
 };
 const MED={peso:['Peso','kg'],altura:['Altura','cm'],cintura:['Cintura','cm'],abdomen:['Abdômen','cm'],quadril:['Quadril','cm'],torax:['Tórax','cm'],bracoD:['Braço direito','cm'],bracoE:['Braço esquerdo','cm'],coxaD:['Coxa direita','cm'],coxaE:['Coxa esquerda','cm'],pantD:['Panturrilha direita','cm'],pantE:['Panturrilha esquerda','cm']};

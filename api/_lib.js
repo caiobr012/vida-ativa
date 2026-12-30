@@ -43,6 +43,59 @@ create table if not exists recuperacoes (
   codigo text not null,
   expira timestamptz not null
 );
+create table if not exists fotos (
+  usuario uuid primary key references usuarios(id) on delete cascade,
+  img bytea not null,
+  v integer not null
+);
+create table if not exists ligas (
+  id text primary key,
+  nome text not null,
+  dono uuid not null references usuarios(id) on delete cascade,
+  codigo text not null unique,
+  fuso text not null,
+  inicio text not null,
+  fim text,
+  criado_em timestamptz not null default now()
+);
+create table if not exists membros (
+  liga text not null references ligas(id) on delete cascade,
+  usuario uuid not null references usuarios(id) on delete cascade,
+  entrou text not null,
+  time_nome text not null default '',
+  quando timestamptz not null default now(),
+  primary key (liga, usuario)
+);
+create index if not exists membros_u on membros (usuario);
+create table if not exists feitos (
+  usuario uuid not null references usuarios(id) on delete cascade,
+  id text not null,
+  dia text not null,
+  modo text not null,
+  pts integer not null,
+  bonus jsonb not null,
+  titulo text not null,
+  detalhe text not null,
+  criado_em timestamptz not null default now(),
+  primary key (usuario, id)
+);
+create index if not exists feitos_d on feitos (usuario, dia);
+create table if not exists escalacoes (
+  liga text not null references ligas(id) on delete cascade,
+  usuario uuid not null references usuarios(id) on delete cascade,
+  semana text not null,
+  desde text not null,
+  time jsonb not null,
+  primary key (liga, usuario, semana)
+);
+create table if not exists reacoes (
+  liga text not null references ligas(id) on delete cascade,
+  dono uuid not null references usuarios(id) on delete cascade,
+  feito text not null,
+  usuario uuid not null references usuarios(id) on delete cascade,
+  emoji text not null,
+  primary key (liga, dono, feito, usuario)
+);
 create table if not exists tentativas (chave text not null, quando timestamptz not null default now());
 create index if not exists tentativas_i on tentativas (chave, quando);
 `;
@@ -118,10 +171,14 @@ export const rota = (f) => async (req, res) => {
       if (!String(req.headers['content-type'] || '').startsWith('application/json')) throw new Erro(415, 'Formato não aceito.');
       if (!req.body || typeof req.body !== 'object') throw new Erro(400, 'Pedido inválido.');
     }
-    res.status(200).json(await f(req, res));
+    const r = await f(req, res);
+    if (!res.writableEnded) res.status(200).json(r);
   } catch (e) {
     if (!(e instanceof Erro)) console.error('erro interno', e.code || '', e.message);
     res.status(e.status || 500).json({ erro: e instanceof Erro ? e.message : 'Algo deu errado aqui. Tente de novo em instantes.', ...(e.extra || {}) });
   }
 };
+// quem sai ou apaga a conta passa as ligas que criou para a pessoa mais antiga de cada uma
+export const passarLigas = (u, liga = null) => q(`update ligas l set dono=(select m.usuario from membros m where m.liga=l.id and m.usuario<>$1 order by m.quando limit 1)
+  where l.dono=$1 and ($2::text is null or l.id=$2) and exists (select 1 from membros m where m.liga=l.id and m.usuario<>$1)`, [u, liga]);
 export const novoId = () => randomBytes(12).toString('base64url');

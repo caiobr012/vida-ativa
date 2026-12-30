@@ -17,7 +17,7 @@ export const servidor = http.createServer(async (req, res) => {
     res.json = (o) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(o)); };
     return (await import(pathToFileURL(join(raiz, 'api', m[1] + '.js')))).default(req, res);
   }
-  const p = u.pathname === '/' || u.pathname.startsWith('/s/') ? '/index.html' : normalize(u.pathname);
+  const p = u.pathname === '/' || /^\/[sl]\//.test(u.pathname) ? '/index.html' : normalize(u.pathname);
   try { const f = await readFile(join(raiz, 'public', p)); res.setHeader('Content-Type', TIPO[extname(p)] || 'application/octet-stream'); res.end(f); }
   catch { res.statusCode = 404; res.end('Não encontrado'); }
 });
