@@ -8,6 +8,8 @@ const NOME = { calistenia: 'Calistenia', corrida: 'Corrida', caminhada: 'Caminha
 // ---------- datas em texto, AAAA-MM-DD
 export const mais = (d, k) => new Date(Date.parse(d + 'T00:00Z') + k * 864e5).toISOString().slice(0, 10);
 export const segunda = (d) => mais(d, -((new Date(d + 'T00:00Z').getUTCDay() + 6) % 7));
+export const horaEm = (fuso, t = Date.now()) => new Intl.DateTimeFormat('sv-SE', { timeZone: fuso, dateStyle: 'short', timeStyle: 'short' }).format(t).replace(' ', 'T');
+export const soma = (h, min) => new Date(Date.parse(h + 'Z') + min * 6e4).toISOString().slice(0, 16);
 export const hojeEm = (fuso, t = Date.now()) => new Intl.DateTimeFormat('sv-SE', { timeZone: fuso }).format(t);
 
 // grau de escalada: V4 (boulder), 6a+ ou 7sup (via), VIIa (brasileiro em romanos)
@@ -67,6 +69,7 @@ export function avaliar(doc, de, ate) {
     if (dia < de || !valida(a)) continue;
     const dist = n(a.dist) ? String(Math.round(n(a.dist) * 10) / 10).replace('.', ',') + ' km' : '', h = Math.round(n(a.dur));
     saida.push({
+      fim: soma(/T\d\d:\d\d/.test(a.ini) ? a.ini.slice(0, 16) : dia + 'T00:00', Math.min(1440, Math.max(0, n(a.dur)))),
       id: String(a.id).slice(0, 40), dia, modo: a.mod, pts: BASE + b.reduce((s, x) => s + x[1], 0), bonus: b,
       titulo: (a.mod === 'musculacao' || a.series ? String(a.nome || 'Musculação') : NOME[a.mod]).slice(0, 80),
       detalhe: [a.series ? a.series + (a.series === 1 ? ' série' : ' séries') : dist, h ? (h < 60 ? h + ' min' : Math.floor(h / 60) + ' h' + (h % 60 ? ' ' + (h % 60) + ' min' : '')) : ''].filter(Boolean).join(', '),
@@ -81,8 +84,8 @@ export async function recalcular(usuario, doc) {
   doc ||= (await q('select conteudo from dados where usuario=$1', [usuario]))[0]?.conteudo;
   if (!doc) return;
   const de = segunda(mais(hojeEm('Etc/GMT+5'), -1)), l = avaliar(doc, de, hojeEm('Etc/GMT-1')).slice(-200);
-  await q(`with n as (select distinct on (id) * from jsonb_to_recordset($2::jsonb) as x(id text, dia text, modo text, pts int, bonus jsonb, titulo text, detalhe text)),
+  await q(`with n as (select distinct on (id) * from jsonb_to_recordset($2::jsonb) as x(id text, dia text, modo text, pts int, bonus jsonb, titulo text, detalhe text, fim text)),
     d as (delete from feitos where usuario=$1 and dia>=$3 and id not in (select id from n))
-    insert into feitos(usuario,id,dia,modo,pts,bonus,titulo,detalhe) select $1,id,dia,modo,pts,bonus,titulo,detalhe from n
-    on conflict (usuario,id) do update set dia=excluded.dia,modo=excluded.modo,pts=excluded.pts,bonus=excluded.bonus,titulo=excluded.titulo,detalhe=excluded.detalhe where feitos.dia>=$3`, [usuario, JSON.stringify(l), de]);
+    insert into feitos(usuario,id,dia,modo,pts,bonus,titulo,detalhe,fim) select $1,id,dia,modo,pts,bonus,titulo,detalhe,fim from n
+    on conflict (usuario,id) do update set dia=excluded.dia,modo=excluded.modo,pts=excluded.pts,bonus=excluded.bonus,titulo=excluded.titulo,detalhe=excluded.detalhe,fim=excluded.fim where feitos.dia>=$3`, [usuario, JSON.stringify(l), de]);
 }

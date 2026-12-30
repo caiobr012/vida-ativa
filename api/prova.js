@@ -1,13 +1,14 @@
 import { q, Erro, rota, usuario, limite } from './_lib.js';
-import { mais, hojeEm } from './_pontos.js';
+import { horaEm, soma } from './_pontos.js';
 // Foto que comprova o treino no PumpGame: uma por dia, vista só por quem está em uma liga com a pessoa.
 // A imagem é apagada 24 horas depois; fica só a marca de que o dia foi comprovado.
 export const limpar = () => q('update provas set img=null where img is not null and vence<now()');
 // o plano grátis do banco tem 5 GB de tráfego por mês; perto disso as fotos param de abrir e o resto continua
 const TETO = +process.env.TETO_FOTOS || 3.5e9;
 const MES = "to_char(now(),'YYYY-MM')";
-// aceita até o fim do dia seguinte ao treino
-const desde = () => mais(hojeEm('Etc/GMT+5'), -1);
+// a foto é na hora: vale até 2 horas depois do fim do treino, no relógio de quem treinou
+const PRAZO = 120;
+const agora = (v) => { try { return horaEm(String(v || 'America/Sao_Paulo')); } catch { return horaEm('America/Sao_Paulo'); } };
 
 // tira os blocos do JPEG que podem levar localização, aparelho e data
 export function semDados(b) {
@@ -39,13 +40,15 @@ export default rota(async (req, res) => {
     return;
   }
   // treinos recentes que valem para alguma liga em andamento e ainda precisam de foto
-  if (req.method === 'GET') return { falta: await q(`select f.id,f.dia d,f.titulo t from feitos f where f.usuario=$1 and f.dia>=$2 and not exists (select 1 from provas p where p.usuario=f.usuario and p.dia=f.dia)
-    and exists (select 1 from membros m join ligas l on l.id=m.liga where m.usuario=f.usuario and f.dia>=m.entrou and f.dia>=l.inicio and f.dia<=coalesce(l.fim,'9999')) order by f.dia desc,f.criado_em desc`, [u.id, desde()]) };
+  if (req.method === 'GET') return { falta: (await q(`select f.id,f.dia d,f.titulo t,f.fim from feitos f where f.usuario=$1 and f.fim>=$2 and not exists (select 1 from provas p where p.usuario=f.usuario and p.dia=f.dia)
+    and exists (select 1 from membros m join ligas l on l.id=m.liga where m.usuario=f.usuario and f.dia>=m.entrou and f.dia>=l.inicio and f.dia<=coalesce(l.fim,'9999')) order by f.dia desc,f.criado_em desc`, [u.id, soma(agora(req.query.fuso), -PRAZO)])).map(({ fim, ...f }) => ({ ...f, ate: soma(fim, PRAZO) })) };
   if (req.method === 'PUT') {
     await limite('prova:' + u.id, 15, 60);
-    const [f] = await q('select id,dia from feitos where usuario=$1 and id=$2', [u.id, String(req.body.feito || '')]);
+    const [f] = await q('select id,dia,fim from feitos where usuario=$1 and id=$2', [u.id, String(req.body.feito || '')]);
     if (!f) throw new Erro(400, 'Este treino ainda não chegou à liga ou não atingiu o mínimo para pontuar.');
-    if (f.dia < desde()) throw new Erro(400, 'O prazo da foto passou: ela pode ser enviada até o fim do dia seguinte ao treino.');
+    const h = agora(req.body.fuso);
+    if (!f.fim || soma(f.fim, PRAZO) < h) throw new Erro(400, 'O prazo da foto passou: ela vale até 2 horas depois do fim do treino.');
+    if (f.dia > h.slice(0, 10)) throw new Erro(400, 'Este treino está marcado para outro dia.');
     const img = semDados(Buffer.from(String(req.body.img || '').slice(0, 220_000), 'base64'));
     if (!img || img.length > 150_000) throw new Erro(400, 'Não consegui ler essa foto. Tente outra.');
     await q(`insert into provas(usuario,dia,feito,img,v,vence) values ($1,$2,$3,$4,extract(epoch from clock_timestamp())::int,now()+interval '24 hours')

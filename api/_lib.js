@@ -87,6 +87,7 @@ create table if not exists feitos (
   criado_em timestamptz not null default now(),
   primary key (usuario, id)
 );
+alter table feitos add column if not exists fim text;
 create index if not exists feitos_d on feitos (usuario, dia);
 create table if not exists provas (
   usuario uuid not null references usuarios(id) on delete cascade,
