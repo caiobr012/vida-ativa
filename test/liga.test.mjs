@@ -42,7 +42,8 @@ test('pontos vêm dos registros, sem vazar observações, e somem se o treino fo
   assert.equal((await B('PUT', '/api/dados', { rev: 0, dados })).b.rev, 1);
   let l = (await A('GET', '/api/liga?id=' + id)).b;
   assert.deepEqual(l.mural.map((f) => [f.u, f.p, f.t]).sort(), [[B.id, 10, 'Corrida'], [B.id, 10, 'Peito']]);
-  assert.ok(!/segredo|87|@t\.dev/.test(JSON.stringify(l)));
+  const soTexto = JSON.stringify(l, (k, v) => (['id', 'u', 'eu', 'dono', 'codigo'].includes(k) ? undefined : v));
+  assert.ok(!/segredo|87|supino|@t\.dev/.test(soTexto), soTexto);
   await B('PUT', '/api/dados', { rev: 1, dados: { ...dados, sess: [] } });
   l = (await A('GET', '/api/liga?id=' + id)).b; assert.equal(l.feitos.length, 1);
 });
