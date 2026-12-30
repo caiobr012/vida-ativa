@@ -338,6 +338,66 @@ def('lenhador',{hip:[.86,-.04],th:6,ch:4,foot:[.26,.08,0],yw:42,hand:[.46,1.70,.
 def('inseto',{...SU,foot:undefined,ch:-89,tl:[.03,1,.04],sl:[0,0,1],tlR:[.03,1,.04],slR:[0,0,1],kp:[0,1,1],uaR:[.05,1,.02],faR:[.0,1,.02],ua:[.05,1,.02],fa:[.0,1,.02],ep:[1,0,0]},{tl:[.03,.12,1],sl:[0,.05,1],uaR:[.1,.15,-1],faR:[.05,.12,-1]},mt,[62,18]);nn(E.inseto.a);
 def('canoa',t=>({hip:[.125,0],th:-88,ch:-74+t,hd:-58,tl:[.04,.26,1],sl:[0,.26,1],kp:[0,1,0],ua:[.1,.36,-1],fa:[.05,.36,-1],ep:[1,0,0]}),mt,[62,14]);E.canoa.iso=1;
 
+// ---- calistenia
+{const hipDe=(S,c)=>{const u=uv(c);return[S[0]-.5*u[0],S[1]-.5*u[1]]};
+ // quadros-chave: [[tempo, pose], ...]
+ const kf=(ks,t)=>{let i=0;while(i<ks.length-2&&t>ks[i+1][0])i++;const[a,A_]=ks[i],[b,B_]=ks[i+1];const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return mix(A_,B_,u*u*(3-2*u))};
+ // prancha com o ombro na altura s; devolve também a distância até as mãos
+ const pl=s=>{const p=Math.asin((s-.1)/1.35),c=90-p/D;return{z:1.35*Math.cos(p),r:{hip:[.1+.86*Math.sin(p),.86*Math.cos(p)],th:c,ch:c,hd:c-22,foot:[.09,.1,0],kp:[0,-1,.2],toe:[0,-.85,.5]}}};
+ const M_=(z=.62,l=1.8)=>()=>[X.mat(z,l)],iso=id=>E[id].iso=1,NM=[.165,.985,.05];
+ const paral=(x=.27,h=.2,z=0)=>[1,-1].flatMap(s=>[X.box(.035,.035,.42,s*x,h-.02,z,'steel'),X.box(.16,.03,.04,s*x,.015,z-.16,'frame'),X.box(.16,.03,.04,s*x,.015,z+.16,'frame'),X.box(.03,h-.03,.03,s*x,h/2,z-.16,'frame'),X.box(.03,h-.03,.03,s*x,h/2,z+.16,'frame')]);
+ // empurrar
+ def('flexao_parede',t=>{const a=lerp(20.5,7.5,t);return{hip:[.08+.86*Math.cos(a*D),.86*Math.sin(a*D)],th:a,ch:a,hd:a-6,foot:[.1,.08,0],kp:[0,0,1],hand:[.27,1.34,.73],ep:[.7,-1,-.2],wr:0}},()=>[X.box(1.1,1.9,.06,0,.95,.80)],[112,10]);
+ def('flexao_arqueiro',t=>{const l=lerp(.33,.54,t),{z,r}=pl(l),k=lerp(.17,0,t);return{...r,hipx:k,foot:[.2,.1,0],hand:[.49,.045,z],ep:[1,.5,-.6]}},M_(),[32,18]);
+ def('flexao_pseudo',t=>{const{z,r}=pl(lerp(.27,.52,t));return{...r,hand:[.27,.045,z-.26],ep:[.4,.4,-1]}},M_(),[66,14]);
+ def('flexao_uni',t=>{const{z,r}=pl(lerp(.31,.575,t));return{...r,foot:[.32,.1,0],hipx:.05,hand:[.14,.045,z],ep:[.7,.3,-1],hhR:[.03,1.03,-.15],epR:[1,.2,-.6]}},M_(),[50,16]);
+ def('flexao_palma',t=>{const u=Math.min(1,t/.6),v=Math.max(0,(t-.6)/.4),{z,r}=pl(lerp(.28,.585,u)+.16*v);return{...r,hand:[lerp(.28,.03,v),lerp(.045,.40,v),z+.02],ep:[.9,.3,-1],grip:v>.5?NEU:[1,0,0]}},M_(),[44,14]);
+ def('flexao_toque',t=>{const{z,r}=pl(.58);return{...r,foot:[.18,.1,0],hand:[.17,.045,z],ep:[.5,.2,-1],handR:[lerp(.17,-.12,t),lerp(.045,.47,t),z+.06*t],epR:[.8,-.6,.2]}},M_(),[40,14]);
+ def('flexao_hindu',t=>{const g=Math.sin(t*Math.PI);return{hip:[lerp(.86,.24,t)-.10*g,lerp(.36,.80,t)],th:lerp(135,30,t),ch:lerp(137,18,t),hd:lerp(150,-4,t),foot:[.12,.1,0],kp:[0,-1,.3],toe:[0,-.85,.5],hand:[.27,.045,1.02],ep:[.5,.3,-1]}},M_(),[68,12]);
+ def('flexao_pike_elevada',t=>{const s=lerp(.42,.60,t),c=168,h=hipDe([s,.73],c);return{hip:h,th:140,ch:c,hd:178,foot:[.1,.50,0],kp:[0,-.3,1],toe:[0,-.85,.5],hand:[.28,.045,.80],ep:[1,.3,-.3]}},()=>[X.mat(.75,1.1),X.box(.7,.40,.4,0,.20,-.06)],[68,12]);
+ // parada de mão
+ const pm=(s,le=.1)=>({hip:[s+.5,0],th:180,ch:180,hd:186,tl:[.03,1,le],sl:[0,1,le],kp:[0,0,-1],toe:[.02,1,-.1],hand:[.24,.045,-.02],ep:[1,.2,-.5]}),wall=()=>[X.mat(-.1,1),X.box(1.4,2.15,.06,0,1.075,.30)];
+ def('flexao_parada',t=>pm(lerp(.44,.69,t),.13),wall,[128,8]);
+ def('parada_parede',t=>pm(.69,.13+.004*t),wall,[128,8]);iso('parada_parede');
+ def('parada_livre',t=>pm(.69,.02*(t-.5)),()=>[X.mat(0,1)],[128,8]);iso('parada_livre');
+ def('ra',t=>({hip:hipDe([.45+.006*t,.13],112),th:112,ch:104,hd:80,tl:[.42,-.72,.55],sl:[-.35,.30,-1],kp:[.5,0,1],hand:[.21,.045,0],ep:[1,.2,-.4]}),()=>[X.mat(-.1,1.2)],[48,12]);iso('ra');
+ const pc=(id,tl,sl,c=[66,10],sh=[.80,.17])=>{def(id,t=>({hip:hipDe([sh[0]+.004*Math.sin(t*3.1),sh[1]],91),th:91,ch:91,hd:68,tl,sl,kp:[0,-1,.2],hand:[.27,.235,0],ep:[.2,.1,-1],grip:NEU}),()=>[X.mat(-.3,1.9),...paral()],c);iso(id)};
+ pc('planche_grupada',[.06,-.60,.80],[0,-.05,-1]);pc('planche_aberta',[.62,.04,-1],[.62,.04,-1],[42,20]);pc('planche',[.03,.04,-1],[0,.04,-1]);
+ // apoio
+ const ap=(id,h,tl,sl,x,c)=>{def(id,t=>({hip:[h+.585-.5+.004*t,-.02],th:0,ch:4,hd:0,tl,sl,kp:[0,1,.3],hand:[.28,h+.035,.02],ep:[.3,.1,-1],grip:NEU,shr:-8}),x,c);iso(id)};
+ ap('suporte',1.155,[.02,-1,.05],[0,-1,-.02],()=>[X.dips()],[40,10]);ap('l_grupado',.2,[.04,.12,1],[0,-.55,-.2],()=>paral(),[58,12]);ap('l_sit',.2,[.03,.03,1],[0,.03,1],()=>paral(),[58,12]);
+ E.l_grupado.f=t=>({hip:[.31,-.02],th:0,ch:6,hd:0,tl:[.04,.62,.78],sl:[0,-.62,.5],kp:[0,1,.6],hand:[.28,.235,.02],ep:[.3,.1,-1],grip:NEU,shr:-8});
+ // barra
+ const HL={...HG,hip:[1.03,-.02],hand:[.24,2.15,0],tl:[.02,-1,.05],sl:[0,-1,-.04]};def('suspensao',t=>({...HL,hip:[1.03,-.02+.01*t]}),()=>[X.pullup()],[146,6]);iso('suspensao');
+ def('escapular',{...HL,hip:[1.02,-.02],shr:14},{hip:[1.09,-.03],shr:-14,ch:-8},()=>[X.pullup()],[158,8]);
+ chin('barra_negativa',.40,{ep:[.7,-1,0],x:()=>[X.box(.5,.45,.35,0,.225,.45)]});{const e=E.barra_negativa,a=e.a;e.a={...a,...e.b};e.b=a}
+ def('barra_arqueiro',{hipx:0,hip:[1.16,-.02],th:0,ch:-4,hd:-10,hand:[.52,2.15,0],ep:[.6,-1,-.1],tl:[.02,-1,.06],sl:[-.03,-.75,-.65]},{hipx:.27,hip:[1.47,-.09],ch:-10},()=>[X.pullup()],[170,6]);
+ def('barra_l',{...HG,tl:[.03,.02,1],sl:[0,.02,1],hand:[.36,2.15,0]},{hip:[1.44,-.10],th:-6,ch:-16,ep:[.5,-1,-.3]},()=>[X.pullup()],[60,6]);
+ def('muscle_up',t=>kf([[0,{hip:[1.08,.02],th:4,ch:-2,hd:-10,hand:[.30,2.15,0],ep:[.6,-1,0],tl:[.02,-1,.10],sl:[0,-1,.02],kp:[0,0,1]}],[.45,{hip:[1.55,-.26],th:-12,ch:-16,hd:-10,hand:[.30,2.15,0],ep:[.5,-1,-.3],tl:[.02,-1,.35],sl:[0,-1,.25],kp:[0,0,1]}],[.68,{hip:[1.74,-.24],th:26,ch:40,hd:14,hand:[.30,2.15,0],ep:[.4,.7,-1],tl:[.02,-1,.25],sl:[0,-1,.1],kp:[0,0,1]}],[1,{hip:[2.21,-.15],th:8,ch:12,hd:0,hand:[.30,2.15,0],ep:[.4,.2,-1],tl:[.02,-1,.05],sl:[0,-1,-.02],kp:[0,0,1]}]],t),()=>[X.pullup()],[58,4]);
+ def('pes_barra',{...HG,tl:[.03,-1,.03],sl:[0,-1,.02]},{hip:[1.235,.14],th:-58,ch:-40,hd:-10,tl:[.04,1,-.16],sl:[0,1,-.16]},()=>[X.pullup()],[62,6]);
+ const lv=(id,tl,sl,c,c0,S)=>{def(id,t=>({hip:hipDe([S[0]+.004*t,S[1]],c0),th:c0,ch:c0,hd:c0*.86,tl,sl,kp:[0,c0<0?1:-1,.1],hand:[.24,2.15,0],ep:[.4,0,c0<0?-1:1]}),()=>[X.pullup()],c);iso(id)};
+ lv('front_grupado',[.05,.95,-.30],[0,-.7,.75],[58,6],-90,[1.59,-.17]);lv('front_lever',[.03,.02,1],[0,.02,1],[58,6],-90,[1.59,-.17]);lv('back_lever',[.03,.02,-1],[0,.02,-1],[58,6],90,[1.62,.24]);
+ // abdômen
+ def('dragon_flag',t=>{const c=lerp(-142,-101,t),u=uv(c);return{hip:hipDe([.52,-.38],c),th:c,ch:c+(-92-c)*.35,hd:-90,tl:[.03,-u[0],-u[1]],sl:[0,-u[0],-u[1]],kp:[0,1,0],hand:[.13,.44,-.93],ep:[1,.7,0]}},()=>[X.box(.36,.08,1.25,0,.38,-.36,'pad'),X.box(.06,.34,.06,0,.17,-.85,'frame'),X.box(.06,.34,.06,0,.17,.12,'frame'),X.box(.45,.04,.06,0,.02,-.85,'frame'),X.box(.45,.04,.06,0,.02,.12,'frame')],[62,12]);
+ def('limpador',t=>{const k=lerp(-1,1,t)*1.1;return{hip:[.125,0],th:-88,ch:-89,hd:-84,tl:[Math.sin(k),Math.cos(k),.05],sl:[Math.sin(k),Math.cos(k),.05],tlR:[-Math.sin(k),Math.cos(k),.05],slR:[-Math.sin(k),Math.cos(k),.05],kp:[0,0,-1],kpR:[0,0,-1],ua:[1,-.05,-.1],fa:[1,-.05,-.1],ep:[0,1,0]}},()=>[X.mat(-.1,2)],[22,26]);
+ def('urso',t=>{const f=k=>({f:[.12,.1,lerp(-.36,-.06,k)],h:[.2,lerp(.045,.045,k),lerp(.44,.68,k)]}),l=f(t),r=f(1-t);return{hip:[.60,-.02],th:92,ch:93,hd:66,foot:l.f,footR:r.f,toe:[0,-.8,.6],toeR:[0,-.8,.6],kp:[.1,-.2,1],hand:r.h,handR:l.h,ep:[.4,.1,-1]}},()=>[X.mat(.2,1.9)],[56,14]);
+ {const p=pl(.585);def('minhoca',t=>kf([[0,{hip:[.89,-.12],th:135,ch:158,hd:165,foot:[.1,.08,0],kp:[0,0,1],toe:[.05,0,1],hand:[.22,.045,.36],ep:[.6,0,-1]}],[.5,{hip:[.80,.28],th:132,ch:142,hd:140,foot:[.1,.09,0],kp:[0,0,1],toe:[.03,-.5,.8],hand:[.22,.045,.98],ep:[.6,.1,-1]}],[1,{...p.r,hand:[.22,.045,p.z],ep:[.6,.2,-1]}]],t),M_(),[68,12])}
+ // pernas
+ const pu=E.agach_unipodal;def('pistol_caixa',{...pu.a,hip:[.52,-.33],th:26,ch:28},{...pu.b},()=>[X.box(.5,.42,.42,0,.21,-.42)],[60,10]);
+ def('sissy',t=>{const k=lerp(58,0,t),b=lerp(-46,0,t),K=[.17+K2*Math.cos(k*D),-.05+K2*Math.sin(k*D)];return{hip:[K[0]+.445*Math.cos(b*D),K[1]+.43*Math.sin(b*D)],th:b,ch:b,hd:b*.7,foot:[.11,lerp(.17,.10,t),-.05],toe:[.03,lerp(-.75,-.1,t),1],kp:[.05,0,1],hh:NM,ep:[1,.1,-.6]}},()=>[],[66,8]);
+ def('cossaco',t=>{const k=lerp(-1,1,t),w=Math.abs(k);return{hipx:.30*k,hip:[lerp(.70,.36,w*w),-.14-.08*w],th:lerp(12,30,w),ch:lerp(12,30,w),hd:8,foot:[.56,.08,0],toe:[.3,0,1],kp:[.5,.1,1],hand:[.05,1.0+.05*(1-w),.40],ep:[1,-.6,0],handR:[.05,1.0+.05*(1-w),.40],epR:[1,-.6,0]}},()=>[],[10,8]);
+ E.cossaco.f=(f=>t=>{const r=f(t);delete r.hand;delete r.handR;delete r.epR;r.hc=[.045,1.30,.21];r.ep=[.6,-1,.1];return r})(E.cossaco.f);
+ def('camarao',{hip:[.45,-.13],th:44,ch:46,hd:20,foot:[.07,.08,0],kp:[.1,.1,1],tlR:[.02,-.80,-.55],slR:[0,.42,-.9],kpR:[0,-.5,.6],ua:[.05,-.35,1],fa:[-.05,-.2,1],ep:[.4,-1,0]},{hip:[.905,0],th:2,ch:3,hd:0,tlR:[.02,-1,.02],slR:[0,.05,-1],ua:[.05,-.1,1],fa:[-.05,0,1]},()=>[X.mat(-.15,1.2)],[64,10]);
+ def('salto_caixa',t=>kf([[0,{hip:[.58,-.24],th:42,ch:42,hd:16,foot:[.14,.08,0],toe:[.12,0,1],kp:[.2,.1,1],ua:[.1,-.7,-.75],fa:[.05,-.9,-.4],ep:[0,0,-1]}],[.55,{hip:[1.20,.22],th:18,ch:18,hd:6,foot:[.14,.66,.36],toe:[.1,-.2,1],kp:[.2,.2,1],ua:[.1,.1,1],fa:[.0,.3,1],ep:[.3,-1,0]}],[1,{hip:[1.10,.42],th:34,ch:34,hd:12,foot:[.15,.52,.62],toe:[.12,0,1],kp:[.2,.1,1],ua:[.1,-.4,1],fa:[-.05,.1,1],ep:[.3,-1,0]}]],t),()=>[X.box(.75,.44,.55,0,.22,.66)],[62,10]);
+ def('afundo_salto',t=>{const k=lerp(1,-1,t),g=1-k*k;return{hip:[.50+.56*g,0],th:4,ch:5,hd:2,foot:[.1,lerp(k>0?.08:.16,.30,g),.42*k],footR:[.1,lerp(k<0?.08:.16,.30,g),-.42*k],toe:[.03,k>0?-.4*g:-.75,.8],toeR:[.03,k<0?-.4*g:-.75,.8],kp:[.05,.1,1],kpR:[.05,.1,1],ua:[.15,-.8,-.5*k],fa:[0,.1,1],uaR:[.15,-.8,.5*k],faR:[0,.1,1],ep:[0,0,-1],epR:[0,0,-1]}},()=>[],[62,10]);
+ {const{ua,fa,grip,ep,...a}=E.stepup.a;def('stepup_livre',{...a,hh:NM,ep:[1,.1,-.6]},E.stepup.b,()=>[X.step(.36,.40,.7,.42)],[62,10])}
+ def('nordica_reversa',t=>{const a=lerp(48,4,t);return{hip:[.07+.43*Math.cos(a*D),-.43*Math.sin(a*D)],th:-a,ch:-a,hd:-a*.7,tl:[.04,-Math.cos(a*D),Math.sin(a*D)],sl:[0,-.02,-1],kp:[0,0,1],toe:[0,-.2,-1],hc:[-.06,1.32,.16],ep:[1,-.8,.3]}},()=>[X.mat(-.15,1.5)],[66,12]);
+ // corpo inteiro
+ {const p=pl(.56),hz=.42,q={...p.r,hip:[p.r.hip[0],p.r.hip[1]-p.z+hz],foot:[.12,.1,hz-p.z]};
+ def('burpee',t=>kf([[0,{hip:[1.10,0],th:0,ch:-2,hd:-6,foot:[.1,.28,0],toe:[.03,-.8,.6],kp:[.1,0,1],hand:[.18,2.10,.05],ep:[1,.2,.2]}],[.22,{hip:[.90,-.01],th:4,ch:4,hd:0,foot:[.13,.08,0],toe:[.1,0,1],kp:[.1,0,1],hand:[.30,1.35,.42],ep:[1,-.6,0]}],[.55,{hip:[.40,-.10],th:62,ch:74,hd:45,foot:[.17,.1,0],toe:[.1,-.4,1],kp:[.4,.2,1],hand:[.17,.045,hz],ep:[.7,.1,-.6]}],[1,{...q,hand:[.2,.045,hz],ep:[.7,.2,-1]}]],t),()=>[X.mat(-.15,2)],[64,10])}
+ def('polichinelo',t=>{const a=lerp(10,166,t)*D;return{hip:[lerp(.905,.86,t)+.07*Math.sin(t*Math.PI),0],th:0,ch:0,hd:0,foot:[lerp(.08,.42,t),.08+.07*Math.sin(t*Math.PI),0],toe:[.15,0,1],kp:[.1,0,1],ua:[Math.sin(a),-Math.cos(a),.05],fa:[Math.sin(a+.12),-Math.cos(a+.12),.1],ep:[.1,0,-1]}},()=>[],[14,6]);
+ def('joelho_alto',t=>{const up=k=>({tl:[.03,lerp(-1,.12,k),lerp(.02,1,k)],sl:[0,-1,lerp(-.03,-.1,k)]}),l=up(1-t),r=up(t),br=k=>({ua:[.12,-1,lerp(-.55,.55,k)],fa:[-.05,lerp(-.1,.75,k),1]}),x=br(t),y=br(1-t);return{hip:[.935+.05*Math.sin(t*Math.PI),0],th:2,ch:4,hd:0,...l,tlR:r.tl,slR:r.sl,kp:[0,0,1],kpR:[0,0,1],toe:[.03,0,1],toeR:[.03,0,1],...x,uaR:y.ua,faR:y.fa,ep:[0,0,-1],epR:[0,0,-1]}},()=>[],[62,8]);
+}
 // ---- cena
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,30);
 scene.add(body,new T.HemisphereLight('#ffffff','#9aa6ba',.72));

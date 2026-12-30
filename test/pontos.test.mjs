@@ -27,6 +27,11 @@ test('graus', () => {
   assert.equal(grau('fácil'), null); assert.equal(grau(''), null);
 });
 const liga = (feitos, esc, n = 5) => ({ liga: { inicio: '2026-12-23', fim: null, hoje: '2027-01-02', seg: '2026-12-28' }, membros: 'abcde'.slice(0, n).split('').map((id) => ({ id, nome: id })), feitos: feitos.map(([u, d, m, p]) => ({ u, d, m, p })), esc });
+test('calistenia: ficha de peso do corpo com recorde de repetições', () => {
+  const s = (id, dia, reps) => ({ id, ini: dia + 'T08:00', dur: 40, nome: 'Barras', plan: 'p', cheia: 1, cal: 1, sets: [{ ex: 'barrafixa', kg: 0, reps }] });
+  const r = avaliar({ sess: [s('a', '2026-12-28', 5), s('b', '2026-12-30', 6)], ativ: [{ id: 'c', mod: 'calistenia', ini: '2026-12-31T08:00', dur: 30, m: {} }] }, '2026-12-28', '2027-01-03');
+  assert.deepEqual(r.map((x) => [x.modo, x.pts, x.titulo]), [['calistenia', 13, 'Barras'], ['calistenia', 15, 'Barras'], ['calistenia', 10, 'Calistenia']]);
+});
 test('atleta: melhor treino do dia e no máximo 5 dias', () => {
   const L = liga([['b', '2026-12-28', 'corrida', 10], ['b', '2026-12-28', 'musculacao', 15], ...['29', '30', '31'].map((d) => ['b', '2026-12-' + d, 'musculacao', 10]), ['b', '2027-01-01', 'musculacao', 13], ['b', '2027-01-02', 'corrida', 10]], []);
   assert.equal(Placar.atleta(L, 'b', '2026-12-28'), 58);

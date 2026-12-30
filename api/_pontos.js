@@ -1,9 +1,9 @@
 // Pontos do PumpGame. Calculados no servidor a partir dos registros da pessoa, nunca enviados pelo navegador.
 import { q } from './_lib.js';
-export const MODS = ['musculacao', 'corrida', 'caminhada', 'ciclismo', 'natacao', 'crossfit', 'escalada', 'futebol', 'volei', 'outra'];
+export const MODS = ['musculacao', 'calistenia', 'corrida', 'caminhada', 'ciclismo', 'natacao', 'crossfit', 'escalada', 'futebol', 'volei', 'outra'];
 export const BASE = 10;
 const n = (v) => (Number.isFinite(+v) ? +v : 0);
-const NOME = { corrida: 'Corrida', caminhada: 'Caminhada', ciclismo: 'Pedal', natacao: 'Natação', crossfit: 'CrossFit', escalada: 'Escalada', futebol: 'Futebol', volei: 'Vôlei', outra: 'Outra atividade' };
+const NOME = { calistenia: 'Calistenia', corrida: 'Corrida', caminhada: 'Caminhada', ciclismo: 'Pedal', natacao: 'Natação', crossfit: 'CrossFit', escalada: 'Escalada', futebol: 'Futebol', volei: 'Vôlei', outra: 'Outra atividade' };
 
 // ---------- datas em texto, AAAA-MM-DD
 export const mais = (d, k) => new Date(Date.parse(d + 'T00:00Z') + k * 864e5).toISOString().slice(0, 10);
@@ -23,7 +23,7 @@ export function grau(s) {
 const valida = (a) => {
   const d = n(a.dur), m = a.m || {};
   switch (a.mod) {
-    case 'musculacao': return d >= 30 || a.series >= 8;
+    case 'musculacao': case 'calistenia': return d >= 30 || a.series >= 8;
     case 'corrida': return d >= 20 || n(a.dist) >= 3;
     case 'crossfit': return !!m.wod || d >= 20;
     case 'escalada': return d >= 45;
@@ -34,21 +34,22 @@ const valida = (a) => {
 // devolve os treinos que valem ponto entre as datas; os anteriores entram só na comparação da pessoa com ela mesma
 export function avaliar(doc, de, ate) {
   const lista = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x.ini === 'string' && /^\d{4}-\d\d-\d\d/.test(x.ini) && x.id) : []);
-  const sess = lista(doc.sess).map((s) => ({ ...s, mod: 'musculacao', sets: Array.isArray(s.sets) ? s.sets.filter((x) => n(x?.reps) > 0) : [] })).map((s) => ({ ...s, series: s.sets.length }));
+  const sess = lista(doc.sess).map((s) => ({ ...s, mod: s.cal ? 'calistenia' : 'musculacao', sets: Array.isArray(s.sets) ? s.sets.filter((x) => n(x?.reps) > 0) : [] })).map((s) => ({ ...s, series: s.sets.length }));
   const tudo = [...sess, ...lista(doc.ativ).filter((a) => MODS.includes(a.mod)).map((a) => ({ ...a, sets: [], series: 0 }))].sort((a, b) => (a.ini < b.ini ? -1 : 1));
-  const carga = {}, longe = {}, vez = {}, graus = {}; let wod = 0;
+  const carga = {}, repet = {}, longe = {}, vez = {}, graus = {}; let wod = 0;
   const saida = [];
   for (const a of tudo) {
     const dia = a.ini.slice(0, 10), m = a.m || {}, b = [];
     if (dia > ate) continue;
     const med = a.mod === 'futebol' || a.mod === 'volei' ? n(a.dur) : n(a.dist);
-    if (a.mod === 'musculacao') {
+    if (a.mod === 'musculacao' || a.mod === 'calistenia') {
+      const cal = a.mod === 'calistenia', R = cal ? repet : carga;
       if (a.plan && a.cheia) b.push(['Ficha completa', 3]);
       let rec = false;
       const novo = {};
-      for (const s of a.sets) if (s.t !== 'aq') novo[s.ex] = Math.max(novo[s.ex] || 0, n(s.kg));
-      for (const ex in novo) { if (carga[ex] && novo[ex] > carga[ex]) rec = true; carga[ex] = Math.max(carga[ex] || 0, novo[ex]); }
-      if (rec) b.push(['Recorde de carga', 2]);
+      for (const s of a.sets) if (s.t !== 'aq') novo[s.ex] = Math.max(novo[s.ex] || 0, cal ? n(s.kg) * 1000 + n(s.reps) : n(s.kg)); // na calistenia, mais repetições ou segundos com o mesmo peso
+      for (const ex in novo) { if (R[ex] && novo[ex] > R[ex]) rec = true; R[ex] = Math.max(R[ex] || 0, novo[ex]); }
+      if (rec) b.push([cal ? 'Recorde de repetições' : 'Recorde de carga', 2]);
     } else if (a.mod === 'crossfit') {
       if (m.wod && m.score) b.push(['WOD com resultado', 3]);
       if (wod && n(m.carga) > wod) b.push(['Recorde de carga', 2]);
@@ -67,7 +68,7 @@ export function avaliar(doc, de, ate) {
     const dist = n(a.dist) ? String(Math.round(n(a.dist) * 10) / 10).replace('.', ',') + ' km' : '', h = Math.round(n(a.dur));
     saida.push({
       id: String(a.id).slice(0, 40), dia, modo: a.mod, pts: BASE + b.reduce((s, x) => s + x[1], 0), bonus: b,
-      titulo: (a.mod === 'musculacao' ? String(a.nome || 'Musculação') : NOME[a.mod]).slice(0, 80),
+      titulo: (a.mod === 'musculacao' || a.series ? String(a.nome || 'Musculação') : NOME[a.mod]).slice(0, 80),
       detalhe: [a.series ? a.series + (a.series === 1 ? ' série' : ' séries') : dist, h ? (h < 60 ? h + ' min' : Math.floor(h / 60) + ' h' + (h % 60 ? ' ' + (h % 60) + ' min' : '')) : ''].filter(Boolean).join(', '),
     });
   }

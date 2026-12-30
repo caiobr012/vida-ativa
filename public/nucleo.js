@@ -50,7 +50,7 @@ const theme=()=>{if(S.user.theme)document.documentElement.dataset.theme=S.user.t
 // um treino reúne fichas pelo id; a mesma ficha pode estar em mais de um
 const fichasDe=t=>t.fichas.map(id=>S.planos.find(p=>p.id===id)).filter(Boolean);
 const last=t=>S.med.filter(m=>m.tipo===t).sort((a,b)=>a.dt<b.dt?1:-1)[0];
-const all=()=>[...S.sess.map(s=>({...s,mod:'musculacao',ses:1})),...S.ativ].sort((a,b)=>a.ini<b.ini?1:-1);
+const all=()=>[...S.sess.map(s=>({...s,mod:s.cal?'calistenia':'musculacao',ses:1})),...S.ativ].sort((a,b)=>a.ini<b.ini?1:-1);
 const vol=s=>s.sets.reduce((a,x)=>a+(x.t==='aq'?0:x.kg*x.reps),0);
 const TIPO={'':'Normal',aq:'Aquecimento',bi:'Bi-set',drop:'Drop set',rp:'Rest-pause',falha:'Até a falha',neg:'Negativa'};
 const nomeG=n=>n===2?'Bi-set':n===3?'Tri-set':'Circuito';
@@ -60,7 +60,7 @@ function mover(a,f,t){if(f===t)return;const lo=Math.min(f,t),hi=Math.max(f,t);if
 const tirar=(a,k)=>{if(!a[k].bi&&a[k-1]?.bi)a[k-1].bi=0;a.splice(k,1)};
 const porNome=(a,b)=>EX[a].n.localeCompare(EX[b].n,'pt-BR',{numeric:true});
 const since=n=>iso(add(now(),-n+1));
-const planned=(d)=>{const D0=iso(d);if(D0<today())return[];const a=S.agenda.filter(x=>x.dt.slice(0,10)===D0).map(x=>({...x,ag:1,n:x.nota||MOD[x.mod].n}));for(const p of S.planos)if(p.dias.includes(d.getDay())&&!S.sess.some(s=>s.plan===p.id&&s.ini.slice(0,10)===D0))a.push({id:p.id,mod:'musculacao',dt:D0,n:p.nome,pl:p});return a};
+const planned=(d)=>{const D0=iso(d);if(D0<today())return[];const a=S.agenda.filter(x=>x.dt.slice(0,10)===D0).map(x=>({...x,ag:1,n:x.nota||MOD[x.mod].n}));for(const p of S.planos)if(p.dias.includes(d.getDay())&&!S.sess.some(s=>s.plan===p.id&&s.ini.slice(0,10)===D0))a.push({id:p.id,mod:ehCal(p.it.map(x=>x.ex))?'calistenia':'musculacao',dt:D0,n:p.nome,pl:p});return a};
 const next=()=>{for(let i=0;i<14;i++){const p=planned(add(now(),i)).find(x=>x.pl&&x.pl.it.length);if(p)return p}const p=S.planos.find(p=>p.it.length);return p&&{pl:p,dt:today(),n:p.nome}};
 const rolesOf=ids=>{const r={};for(const id of ids){EX[id].s.forEach(m=>r[m]=r[m]||2);EX[id].p.forEach(m=>r[m]=1)}return r};
 const best=ex=>{let b=null;for(const s of S.sess)for(const x of s.sets)if(x.ex===ex&&(!b||x.kg>b.kg||(x.kg===b.kg&&x.reps>b.reps)))b={...x,dt:s.ini};return b};
