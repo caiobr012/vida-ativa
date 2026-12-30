@@ -63,6 +63,7 @@ DATABASE_URL=postgres://... npm test      # use um banco de teste
 - Senhas guardadas com scrypt, e sessão em cookie que o JavaScript não lê.
 - Cada conta só acessa os próprios registros.
 - Um link mostra só o treino, a ficha ou o resultado escolhido. Percurso, observações e medidas nunca entram.
+- A foto que comprova o treino no PumpGame é vista só pelas ligas da pessoa, perde os dados de localização e é apagada em 24 horas (`api/prova.js` e a limpeza diária em `api/limpar.js`).
 - Excluir a conta apaga registros e links.
 
 ## Fontes dos alimentos

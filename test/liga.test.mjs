@@ -37,6 +37,7 @@ test('liga: criar, convite e entrada', async () => {
   assert.equal((await A('GET', '/api/liga?id=' + id)).b.membros.length, 5);
   assert.equal((await X.liga('entrar', { codigo: 'nada' })).s, 404);
 });
+const jpeg = (exif = 0) => { const s = (m, d) => Buffer.concat([Buffer.from([0xff, m, 0, d.length + 2]), d]); return Buffer.concat([Buffer.from([0xff, 0xd8]), s(0xe0, Buffer.from('JFIF')), ...(exif ? [s(0xe1, Buffer.from('Exif GPS -3.1,-60'))] : []), Buffer.from([0xff, 0xda]), Buffer.alloc(400, 7), Buffer.from([0xff, 0xd9])]).toString('base64'); };
 test('pontos vêm dos registros, sem vazar observações, e somem se o treino for apagado', async () => {
   const dados = { ativ: [corrida('c1', hoje), corrida('velho', '2020-01-01')], sess: [{ id: 's1', ini: hoje + 'T11:00', dur: 40, nome: 'Peito', sets: [{ ex: 'supino', kg: 87, reps: 8 }] }] };
   assert.equal((await B('PUT', '/api/dados', { rev: 0, dados })).b.rev, 1);
@@ -49,6 +50,7 @@ test('pontos vêm dos registros, sem vazar observações, e somem se o treino fo
 });
 test('iniciar: mercado fecha no próximo domingo e a rodada 1 começa na segunda', async () => {
   assert.equal((await A('GET', '/api/liga?id=' + id)).b.feitos.length, 0); // em preparação nada conta
+  assert.equal((await B('GET', '/api/prova')).b.falta.length, 0); // nem cobra foto
   assert.equal((await B.liga('iniciar', { id })).s, 403);
   const ini = mais(seg, 7);
   assert.equal((await A.liga('iniciar', { id })).b.inicio, ini);
@@ -60,7 +62,31 @@ test('iniciar: mercado fecha no próximo domingo e a rodada 1 começa na segunda
   assert.equal((await B.liga('recomecar', { id })).s, 403); await A.liga('recomecar', { id });
   l = (await A('GET', '/api/liga?id=' + id)).b.liga; assert.deepEqual([l.inicio, l.fim, l.rodadas], [null, null, 8]);
   await A.liga('iniciar', { id }); await q('update ligas set inicio=$2,fim=$3 where id=$1', [id, seg, mais(seg, 27)]);
-  assert.equal((await A('GET', '/api/liga?id=' + id)).b.feitos.length, 1);
+  assert.equal((await A('GET', '/api/liga?id=' + id)).b.feitos.length, 0); // sem foto não vale
+});
+test('foto do treino: comprova o dia, só a liga vê e some em 24 horas', async () => {
+  const ver = async (p = A) => (await p('GET', '/api/liga?id=' + id)).b, url = `/api/prova?u=${B.id}&d=${hoje}`;
+  assert.deepEqual((await B('GET', '/api/prova')).b.falta.map((f) => f.id), ['c1']);
+  assert.equal((await A('PUT', '/api/prova', { feito: 'c1', img: jpeg() })).s, 400); // treino de outra pessoa
+  assert.equal((await B('PUT', '/api/prova', { feito: 'c1', img: Buffer.from('<svg>'.repeat(99)).toString('base64') })).s, 400);
+  assert.equal((await B('PUT', '/api/prova', { feito: 'c1', img: jpeg(1) })).s, 200);
+  let l = await ver(); assert.equal(l.feitos.length, 1); assert.ok(l.mural[0].c && l.mural[0].fv);
+  assert.equal((await B('GET', '/api/prova')).b.falta.length, 0);
+  const f = await A('GET', url); assert.equal(f.h.get('content-type'), 'image/jpeg'); assert.ok(!f.b.includes('Exif')); assert.match(f.h.get('cache-control'), /private, max-age=8\d{4}/);
+  assert.equal((await X('GET', url)).s, 404);
+  assert.equal((await C('DELETE', '/api/prova', { usuario: B.id, dia: hoje })).s, 404); // só a pessoa ou quem administra
+  assert.equal((await A('DELETE', '/api/prova', { usuario: B.id, dia: hoje })).s, 200); assert.equal((await ver()).feitos.length, 0);
+  await B('PUT', '/api/prova', { feito: 'c1', img: jpeg() });
+  await q("insert into uso(mes,bytes) values (to_char(now(),'YYYY-MM'),9e9) on conflict (mes) do update set bytes=9e9");
+  assert.equal((await A('GET', url)).s, 404); assert.equal((await ver()).feitos.length, 1); // freio de tráfego não tira pontos
+  await q('delete from uso');
+  await q("update provas set vence=now()-interval '1 minute'");
+  assert.equal((await A('GET', url)).s, 404); assert.equal((await fetch(base + '/api/limpar')).status, 200);
+  assert.equal((await q('select count(img)::int n from provas'))[0].n, 0);
+  l = await ver(); assert.equal(l.feitos.length, 1); assert.equal(l.mural[0].fv, null); // a foto some, o ponto fica
+  await q("update feitos set dia=$2 where usuario=$1", [B.id, mais(hoje, -3)]);
+  assert.equal((await B('PUT', '/api/prova', { feito: 'c1', img: jpeg() })).s, 400); // fora do prazo
+  await q("update feitos set dia=$2 where usuario=$1", [B.id, hoje]);
 });
 test('rodada encerrada fica fechada', async () => {
   const antigo = mais(seg, -10);

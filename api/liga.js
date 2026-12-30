@@ -17,9 +17,9 @@ async function abrir(id, u) {
   const l = await daLiga(id, u), seg = segunda(l.hoje);
   const [membros, feitos, mural, esc, reac] = await Promise.all([
     q('select u.id,u.nome,f.v as foto,m.time_nome as time,m.entrou from membros m join usuarios u on u.id=m.usuario left join fotos f on f.usuario=u.id where m.liga=$1 order by m.quando', [l.id]),
-    q("select f.usuario u,f.dia d,f.modo m,f.pts p from feitos f join membros m on m.usuario=f.usuario where m.liga=$1 and f.dia>=greatest(m.entrou,$2::text) and f.dia<=$3", [l.id, l.inicio || '9999', l.fim || '9999']),
-    // o mural mostra os treinos mesmo antes de a liga começar
-    q("select f.usuario u,f.id,f.dia d,f.modo m,f.pts p,f.bonus b,f.titulo t,f.detalhe x from feitos f join membros m on m.usuario=f.usuario where m.liga=$1 and f.dia>=m.entrou and f.dia<=$2 order by f.dia desc,f.criado_em desc limit 60", [l.id, l.fim || '9999']),
+    q("select f.usuario u,f.dia d,f.modo m,f.pts p from feitos f join membros m on m.usuario=f.usuario join provas v on v.usuario=f.usuario and v.dia=f.dia where m.liga=$1 and f.dia>=greatest(m.entrou,$2::text) and f.dia<=$3", [l.id, l.inicio || '9999', l.fim || '9999']),
+    // só pontua o dia com foto; o mural mostra os treinos mesmo antes de a liga começar
+    q("select f.usuario u,f.id,f.dia d,f.modo m,f.pts p,f.bonus b,f.titulo t,f.detalhe x,v.usuario is not null c,case when v.feito=f.id and v.img is not null and v.vence>now() then v.v end fv,extract(epoch from v.vence-now())::int fs from feitos f join membros m on m.usuario=f.usuario left join provas v on v.usuario=f.usuario and v.dia=f.dia where m.liga=$1 and f.dia>=m.entrou and f.dia<=$2 order by f.dia desc,f.criado_em desc limit 60", [l.id, l.fim || '9999']),
     // a escalação da próxima rodada só aparece para o próprio dono do time
     q('select usuario u,semana,desde,time from escalacoes where liga=$1 and (desde<=$2 or usuario=$3) order by semana', [l.id, l.inicio && l.inicio <= l.hoje ? l.hoje : '', u.id]),
     q('select dono u,feito f,usuario q,emoji e from reacoes where liga=$1', [l.id]),
@@ -160,5 +160,6 @@ async function tirar(liga, quem) {
   await q('delete from escalacoes where liga=$1 and usuario::text=$2', [liga, quem]);
   await q('delete from membros where liga=$1 and usuario::text=$2', [liga, quem]);
   // quem não está em nenhuma liga não deixa treinos guardados aqui
+  await q('delete from provas p where p.usuario::text=$1 and not exists (select 1 from membros m where m.usuario=p.usuario)', [quem]);
   await q('delete from feitos f where f.usuario::text=$1 and not exists (select 1 from membros m where m.usuario=f.usuario)', [quem]);
 }

@@ -88,6 +88,16 @@ create table if not exists feitos (
   primary key (usuario, id)
 );
 create index if not exists feitos_d on feitos (usuario, dia);
+create table if not exists provas (
+  usuario uuid not null references usuarios(id) on delete cascade,
+  dia text not null,
+  feito text not null,
+  img bytea,
+  v integer not null,
+  vence timestamptz not null,
+  primary key (usuario, dia)
+);
+create table if not exists uso (mes text primary key, bytes bigint not null default 0);
 create table if not exists escalacoes (
   liga text not null references ligas(id) on delete cascade,
   usuario uuid not null references usuarios(id) on delete cascade,

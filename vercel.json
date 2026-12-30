@@ -3,6 +3,7 @@
   "framework": null,
   "buildCommand": "",
   "outputDirectory": "public",
+  "crons": [{ "path": "/api/limpar", "schedule": "0 9 * * *" }],
   "rewrites": [{ "source": "/s/:id", "destination": "/index.html" }, { "source": "/l/:id", "destination": "/index.html" }],
   "headers": [
     {
