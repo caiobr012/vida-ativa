@@ -124,5 +124,5 @@ const voltar=()=>{pilha.pop();pilha.length?pintar(pilha.at(-1).y):dl.close()};
 const fechar=()=>{pilha=[];if(dl.open)dl.close()};
 const hd=(t,x='')=>`<div class="hd">${pilha.length>1?`<button type="button" class="ib" data-a="voltar" aria-label="Voltar">${ic('l')}</button>`:''}<h2 class="g">${t}</h2>${x}<button type="button" class="ib" data-a="fechar" aria-label="Fechar">${ic('x')}</button></div>`;
 dl.addEventListener('cancel',e=>{e.preventDefault();voltar()});
-dl.addEventListener('close',()=>{pilha=[];dl.innerHTML='';mount()});
+dl.addEventListener('close',()=>{if(dl.open)return;pilha=[];dl.innerHTML='';mount()});
 dl.addEventListener('click',e=>{if(e.target===dl)fechar()});
