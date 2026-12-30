@@ -51,7 +51,7 @@ const theme=()=>{if(S.user.theme)document.documentElement.dataset.theme=S.user.t
 const fichasDe=t=>t.fichas.map(id=>S.planos.find(p=>p.id===id)).filter(Boolean);
 const last=t=>S.med.filter(m=>m.tipo===t).sort((a,b)=>a.dt<b.dt?1:-1)[0];
 const all=()=>[...S.sess.map(s=>({...s,mod:s.cal?'calistenia':'musculacao',ses:1})),...S.ativ].sort((a,b)=>a.ini<b.ini?1:-1);
-const vol=s=>s.sets.reduce((a,x)=>a+(x.t==='aq'?0:x.kg*x.reps),0);
+const vol=s=>s.sets.reduce((a,x)=>a+(x.t==='aq'?0:x.kg*x.reps*(x.l?2:1)),0);
 const TIPO={'':'Normal',aq:'Aquecimento',bi:'Bi-set',drop:'Drop set',rp:'Rest-pause',falha:'Até a falha',neg:'Negativa'};
 const nomeG=n=>n===2?'Bi-set':n===3?'Tri-set':'Circuito';
 // junta em grupos os exercícios ligados por bi (bi-set, tri-set, circuito)

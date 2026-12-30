@@ -40,7 +40,7 @@ async function desenha(d,vivo){
    let tx=x;if(tem){const o={ex:it.ex,roles:rolesOf([it.ex])};if(dois){await fig({...o,t:0},x,yy+4,w,h);await fig({...o,t:1},x+w+10,yy+4,w,h);tx=x+2*w+34}else{await fig({...o,t:Rig.iso(it.ex)?0:POSE},x,yy+4,w,h);tx=x+w+(P.par>1?24:16)}}
    // textos: diminuem juntos até caber na altura da linha
    const lt=x+P.li-tx,ct=cont(f.it,i,f.tm),ds=it.s??f.tm?.s,gi=junto.findIndex(a=>a.includes(i));
-   Object.keys(QT).forEach(k=>ct[k]&&(usa[k]=1));const qt=contT(ct)+(ds?` de ${ds}\u00a0s`:''),meta=it.meta||'',sub=gi>=0?nomeG(junto[gi].length)+(junto.length>1?' '+(gi+1):''):'';
+   Object.keys(QT).forEach(k=>ct[k]&&(usa[k]=1));const qt=contT(ct)+(ds?` de ${ds}\u00a0s`:''),meta=[it.meta,modT(it)].filter(Boolean).join('. '),sub=gi>=0?nomeG(junto[gi].length)+(junto.length>1?' '+(gi+1):''):'';
    let t=Math.min(40,Math.max(14,h*.24)),L;for(;;t-=.5){const b=Math.max(11,t*.82);g.font=F(700,t);const a=quebra(g,e.n,lt,2);g.font=F(600,b);const n=quebra(g,qt,lt,2);g.font=F(400,b);const m=meta?quebra(g,meta,lt,2):[],z=sub?quebra(g,sub,lt,1):[];L={t,b,a,n,m,z,h:a.length*t*1.16+(n.length+m.length+z.length)*b*1.26};
     const cortou=[...a,...n,...m,...z].some(v=>v.endsWith('…'));if((L.h<=h&&!cortou)||t<=13){if(L.h>h)L.m=L.m.slice(0,1);break}if(L.h<=h&&t<=17)break}
    d.menor=Math.min(d.menor||99,L.b);let ty=yy+4+(h-L.h)/2;g.fillStyle=COR.ink;g.font=F(700,L.t);for(const v of L.a){ty+=L.t*1.16;g.fillText(v,tx,ty-L.t*.22)}

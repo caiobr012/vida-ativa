@@ -33,11 +33,11 @@ test('dados ficam isolados por conta e revisões antigas são recusadas', async 
   assert.equal(c.s, 409); assert.deepEqual(c.b.dados, { peso: 79 });
 });
 test('link é público, filtra campos e só o dono desativa', async () => {
-  const d = { tipo: 'ficha', ref: 'f1', dados: { nome: 'Treino A', segredo: 1, it: [{ ex: 'supino', meta: '3x10', peso: 80 }] } };
+  const d = { tipo: 'ficha', ref: 'f1', dados: { nome: 'Treino A', segredo: 1, it: [{ ex: 'supino', meta: '3x10', peso: 80, md: { lado: 30, jt: 'neg', car: 'xx', cor: 99, cad: [3, 1, 900], pir: [12, 'a', 8], sub: ['flexao'], nota: 'Banco 4', da: 0, x: '<b>' } }] } };
   assert.equal((await X('POST', '/api/links', d)).s, 401);
   const { b: { id } } = await A('POST', '/api/links', d);
   const p = await X('GET', '/api/links?id=' + id);
-  assert.deepEqual(p.b, { tipo: 'ficha', autor: 'Pessoa a', dados: { nome: 'Treino A', tm: {}, it: [{ ex: 'supino', meta: '3x10', bi: 0 }] } });
+  assert.deepEqual(p.b, { tipo: 'ficha', autor: 'Pessoa a', dados: { nome: 'Treino A', tm: {}, it: [{ ex: 'supino', meta: '3x10', bi: 0, md: { lado: 30, cor: 6, da: 0, jt: 'neg', cad: [3, 1, 30], pir: [12, 8], sub: ['flexao'], nota: 'Banco 4' } }] } });
   assert.equal((await A('POST', '/api/links', { ...d, dados: { ...d.dados, nome: 'Treino A2' } })).b.id, id);
   await B('DELETE', '/api/links?id=' + id, {});
   assert.equal((await X('GET', '/api/links?id=' + id)).b.dados.nome, 'Treino A2');

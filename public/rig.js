@@ -398,6 +398,52 @@ def('canoa',t=>({hip:[.125,0],th:-88,ch:-74+t,hd:-58,tl:[.04,.26,1],sl:[0,.26,1]
  def('polichinelo',t=>{const a=lerp(10,166,t)*D;return{hip:[lerp(.905,.86,t)+.07*Math.sin(t*Math.PI),0],th:0,ch:0,hd:0,foot:[lerp(.08,.42,t),.08+.07*Math.sin(t*Math.PI),0],toe:[.15,0,1],kp:[.1,0,1],ua:[Math.sin(a),-Math.cos(a),.05],fa:[Math.sin(a+.12),-Math.cos(a+.12),.1],ep:[.1,0,-1]}},()=>[],[14,6]);
  def('joelho_alto',t=>{const up=k=>({tl:[.03,lerp(-1,.12,k),lerp(.02,1,k)],sl:[0,-1,lerp(-.03,-.1,k)]}),l=up(1-t),r=up(t),br=k=>({ua:[.12,-1,lerp(-.55,.55,k)],fa:[-.05,lerp(-.1,.75,k),1]}),x=br(t),y=br(1-t);return{hip:[.935+.05*Math.sin(t*Math.PI),0],th:2,ch:4,hd:0,...l,tlR:r.tl,slR:r.sl,kp:[0,0,1],kpR:[0,0,1],toe:[.03,0,1],toeR:[.03,0,1],...x,uaR:y.ua,faR:y.fa,ep:[0,0,-1],epR:[0,0,-1]}},()=>[],[62,8]);
 }
+// ---- calistenia: variações de barra e de agachamento
+{const S0=()=>[X.pullup()],un=(o,ks)=>{const r={...o};ks.forEach(k=>delete r[k]);return r},NM=[.165,.985,.05],BR=['ua','fa','grip','hand','hc','hh','ep'];
+ const hipDe=(S,c)=>{const u=uv(c);return[S[0]-.5*u[0],S[1]-.5*u[1]]};
+ const pn={tl:[.02,-1,.06],sl:[-.03,-.75,-.65]};
+ chin('barra_aberta',.56,{ep:[.8,-1,0]});E.barra_aberta.a.hip=[1.17,-.02];E.barra_aberta.b.hip=[1.44,-.08];
+ chin('barra_fechada',.09,{ep:[.6,-1,.1]});
+ chin('barra_mista',.22,{ep:[.6,-1,0]});E.barra_mista.a.epR=[.1,-1,.5];E.barra_mista.a.handR=[.22,2.15,0];
+ // comando: corpo de lado para a barra, uma mão à frente da outra
+ def('barra_comando',{hip:[1.09,0],ry:0,th:0,ch:-2,hd:-10,hand:[-.02,2.15,.10],handR:[-.02,2.15,-.06],ep:[1,-1,.3],epR:[1,-1,-.2],grip:NEU,...pn,kp:[0,0,1]},{hip:[1.44,0],hipx:.10,ch:-4},()=>[{g:grp([-1,1].flatMap(s=>[box(.07,2.2,.07,M.frame,0,1.1,s*.78),box(.8,.05,.07,M.frame,0,.025,s*.78)]),(()=>{const c=cylX(.017,1.5,M.steel,0,0,0);c.rotation.y=Math.PI/2;c.position.set(0,2.15,0);const g=new T.Group();g.add(c);return g})())}],[52,6]);
+ def('barra_peito',{...E.barrafixa.a},{hip:[1.60,-.22],th:-14,ch:-24,hd:-22,ep:[.6,-1,-.5]},S0,[146,6]);
+ def('barra_typewriter',t=>{const k=lerp(-1,1,t);return{hipx:.26*k,hip:[1.47-.03*(1-k*k),-.09],th:0,ch:-10,hd:-12,hand:[.52,2.15,0],ep:[.6,-1,-.1],...pn}},S0,[170,6]);
+ def('barra_uni',{hip:[1.08,-.02],hipx:-.13,th:0,ch:-2,hd:-10,hand:[.03,2.15,0],ep:[.5,-1,.2],...pn,uaR:[.16,-1,.05],faR:[.05,-1,.15],epR:[0,0,-1]},{hip:[1.45,-.08],hipx:-.12,ch:-10},S0,[150,6]);
+ {const tw=s=>{const a=box(.05,.34,.03,M.pad,s*.2,1.98,0);return a};chin('barra_toalha',.2,{ep:[.5,-1,.1],neu:1,x:()=>[{g:grp(tw(1),tw(-1))}]});E.barra_toalha.a.hand=[.2,1.90,0];E.barra_toalha.b={...E.barra_toalha.b,hand:[.2,1.90,.02]};E.barra_toalha.a.hip=[.86,-.02];E.barra_toalha.b.hip=[1.20,-.12];E.barra_toalha.a.sl=[-.03,-.4,-1]}
+ def('barra_isometrica',t=>({...E.barrafixa.a,...E.barrafixa.b,hip:[1.46+.004*t,-.09]}),S0,[146,6]);E.barra_isometrica.iso=1;
+ def('barra_salto',{hip:[.98,-.05],th:4,ch:2,hd:-14,foot:[.13,.28,.0],toe:[.05,-.1,1],kp:[.1,0,1],hand:[.33,2.15,0],ep:[.6,-1,0]},{hip:[1.46,-.09],ch:-12,foot:[.12,.66,-.12],toe:[.03,-.8,.5]},()=>[X.pullup(),X.box(.7,.20,.5,0,.10,0)],[128,8]);
+ def('barra_joelhos',{...E.barrafixa.a,tl:[.03,-1,.05],sl:[0,-1,-.02]},{hip:[1.46,-.12],th:-14,ch:-14,ep:[.5,-1,-.3],tl:[.04,.25,1],sl:[0,-1,.1]},S0,[60,6]);
+ def('suspensao_uni',t=>({...E.barra_uni.a,hip:[1.04,-.02+.01*t]}),S0,[150,6]);E.suspensao_uni.iso=1;
+ const hg={hip:[1.05,-.02],th:0,ch:-2,hd:-6,hand:[.30,2.15,0],ep:[.7,-1,0],kp:[0,0,1]};
+ def('obliquo_barra',t=>{const k=lerp(-1,1,t),w=Math.abs(k);return{...hg,th:-20*w,ry:32*k,yw:-22*k,tl:[.7*k+.03,lerp(-1,.25,w),lerp(.05,.8,w)],tlR:[-.7*k+.03,lerp(-1,.25,w),lerp(.05,.8,w)],sl:[0,-1,lerp(0,.1,w)],slR:[0,-1,lerp(0,.1,w)]}},S0,[34,6]);
+ def('limpador_barra',t=>{const k=lerp(-1,1,t)*.95,c=-62,h=hipDe([1.60,-.20],c),y=Math.cos(k),x=Math.sin(k);return{hip:h,th:c,ch:c+6,hd:-30,hand:[.30,2.15,0],ep:[.7,-1,0],tl:[x,y,.12],sl:[x,y,.05],tlR:[-x,y,.12],slR:[-x,y,.05],kp:[0,0,-1],kpR:[0,0,-1]}},S0,[24,8]);
+ // remada invertida: mais fácil, mais difícil e supinada
+ const ri=(id,o)=>def(id,t=>{const p=lerp(o.a,o.b,t)*D,u=[Math.sin(p),-Math.cos(p)],c=-90+p/D,fy=o.fy||.1,base=[fy+.85*u[0],.85*u[1]];if(o.kn){const s=lerp(.50,.86,t),h=hipDe([s,-1.10],-90+lerp(6,16,t));return{hip:h,th:-90+lerp(6,16,t),ch:-90+lerp(6,16,t),hd:-80,foot:[.14,.08,-.18],kp:[.1,1,.1],hand:[.32,1.0,-1.12],ep:[.7,-1,.3]}}return{hip:base,th:c,ch:c,hd:c+6,foot:[.09,fy,0],kp:[0,1,.2],toe:[0,1,.2],hand:[o.g||.32,1.0,o.hz||-1.17],ep:o.ep||[.7,-1,.3]}},()=>[...E.remada_invertida.x(),...(o.fy?[X.box(.7,o.fy-.06,.4,0,(o.fy-.06)/2,.02)]:[])],[64,14]);
+ ri('remada_inv_joelhos',{kn:1});ri('remada_inv_pes',{a:0,b:18,fy:.46,hz:-1.27});ri('remada_inv_supinada',{a:15,b:34,g:.22,ep:[.15,-1,.6]});
+ // agachamentos
+ const AL=E.agach_livre,SQL=(id,a={},b={},x=()=>[],c=[42,12])=>def(id,{...AL.a,...a},{...AL.b,...b},x,c),MM={hhd:[.09,1.70,-.10],ep:[1,.1,-.2]},sb=o=>un(o,BR);
+ const MQ=(id,a,b,x,c,m=MM)=>def(id,{...sb(AL.a),...m,...a},{...sb(AL.b),...b},x||(()=>[]),c||[42,12]);
+ SQL('agach_fechado',{foot:[.07,.08,0],toe:[.05,0,1],kp:[.08,.1,1],hip:[.50,-.25]},{foot:[.07,.08,0],toe:[.05,0,1]});
+ SQL('agach_sumo_livre',{hip:[.52,-.12],th:14,ch:12,hd:4,foot:[.44,.08,0],toe:[.8,0,1],kp:[1,.1,.7]},{hip:[.83,0],foot:[.44,.08,0],toe:[.8,0,1],kp:[1,.1,.7]},()=>[],[26,10]);
+ MQ('agach_prisioneiro',{},{});
+ MQ('agach_bracos',{},{},0,[52,10],{ua:[.22,.98,-.05],fa:[.05,1,.0],ep:[.3,0,-1]});
+ {const e=E.agach_bracos;e.a={...e.a,ch:24};}
+ SQL('agach_calcanhar',{hip:[.47,-.14],th:20,ch:18,hd:4,foot:[.16,.13,0],toe:[.15,-.35,1]},{foot:[.16,.13,0],toe:[.15,-.35,1],hip:[.955,.01]},()=>[X.box(.6,.05,.12,0,.025,-.03)]);
+ SQL('agach_caixote',{hip:[.53,-.33],th:32,ch:30},{},()=>[X.box(.5,.43,.42,0,.215,-.44)],[52,10]);
+ SQL('agach_pulso',{},{hip:[.62,-.22],th:28,ch:26,hd:8});
+ def('agach_fundo',t=>({...sb(AL.a),hip:[.33+.004*t,-.16],th:26,ch:22,hd:4,foot:[.24,.08,0],toe:[.45,0,1],kp:[.6,.2,1],hc:[.03,1.28,.26],ep:[1,-.6,.1]}),()=>[],[36,12]);E.agach_fundo.iso=1;
+ {const pst=()=>[X.box(.06,1.5,.06,0,.75,.62,'frame'),X.box(.5,.05,.4,0,.025,.62,'frame'),{g:cylX(.017,.5,M.steel,0,1.05,.58)}],hd_={hand:[.16,1.05,.56],ep:[.5,-1,0]};
+ def('agach_assistido',{...sb(AL.a),...hd_,hip:[.45,-.26],th:18,ch:16},{...sb(AL.b)},pst,[56,10]);const p=E.agach_unipodal;
+ def('pistol_apoio',{...sb(p.a),...hd_,hip:[.44,-.24],th:22,ch:22,tlR:[.10,-.02,1],slR:[.10,.02,1]},{...sb(p.b)},pst,[60,10]);}
+ def('agach_patinador',{hip:[.47,-.20],th:48,ch:48,hd:18,foot:[.06,.08,0],kp:[.1,.1,1],tlR:[.04,-.62,-.78],slR:[0,-.05,-1],kpR:[0,-.3,.8],ua:[.05,-.4,1],fa:[-.05,-.1,1],ep:[.4,-1,0]},{hip:[.905,0],th:4,ch:4,hd:0,tlR:[.03,-1,.0],slR:[0,-.55,-.8],ua:[.1,-1,.1],fa:[.0,-.9,.4]},()=>[],[64,10]);
+ def('salto_grupado',{hip:[.58,-.24],th:40,ch:40,hd:14,foot:[.13,.08,0],toe:[.1,0,1],kp:[.15,.1,1],ua:[.1,-.7,-.75],fa:[.05,-.9,-.4],ep:[0,0,-1]},{hip:[1.22,0],th:10,ch:14,hd:4,foot:[.12,.72,.18],toe:[.03,-.7,.7],ua:[.1,-.35,1],fa:[-.05,-.1,1]},()=>[X.mat(0,1.1)],[60,8]);
+ {const p=E.parede,b=p.f?p.f(0):p.a;def('parede_uni',t=>({...(p.f?p.f(t):b),tlR:[.03,.03,1],slR:[0,.03,1],kpR:[0,1,0]}),p.x,p.c);E.parede_uni.iso=1}
+ {const b=E.bulgaro,H={hh:NM,ep:[1,.1,-.6]};def('bulgaro_livre',{...sb(b.a),...H},{...sb(b.b)},()=>b.x().slice(0,-1),[62,10]);def('bulgaro_salto',t=>{const g=Math.max(0,(t-.55)/.45),m=mix(b.a,b.b,Math.min(1,t/.55));return{...sb(m),hip:[m.hip[0]+.16*g,m.hip[1]],foot:[.10,.08+.17*g,.24],toe:[.05,-.6*g,1],...H}},()=>b.x().slice(0,-1),[62,10])}
+ for(const[id,de]of[['afundo_reverso_livre','afundo_reverso'],['passada_livre','passada'],['afundo_lateral_livre','afundo_lateral']]){const e=E[de],H=de==='afundo_lateral'?{hc:[.03,1.28,.24],ep:[1,-.6,.1]}:{hh:NM,ep:[1,.1,-.6]},lim=o=>un(o,[...BR,'uaR','faR','handR','epR','hcR','hhR']);e.f?def(id,t=>({...lim(e.f(t)),...H}),()=>[],e.c):def(id,{...lim(e.a),...H},lim(e.b),()=>[],e.c)}
+ def('afundo_cruzado',{hip:[.50,-.04],th:16,ch:16,hd:6,foot:[.10,.08,.16],footR:[-.30,.16,-.46],toe:[.05,0,1],toeR:[.05,-.75,.66],kp:[.15,.1,1],kpR:[-.1,-.4,1],hh:NM,ep:[1,.1,-.6]},{hip:[.90,.02],th:2,ch:3,hd:0,foot:[.12,.08,.04],footR:[.12,.08,.0],toeR:[.05,0,1],kpR:[.1,0,1]},()=>[],[28,10]);
+ def('stepup_lateral',{hip:[.86,-.06],hipx:-.16,th:20,ch:20,hd:8,foot:[.02,.44,.04],footR:[.34,.08,.02],kp:[.1,.2,1],hh:NM,ep:[1,.1,-.6]},{hip:[1.265,.02],hipx:-.03,th:2,ch:2,hd:0,footR:[.24,.36,.04]},()=>[X.box(.42,.36,.5,.12,.18,.04)],[28,10]);
+}
 // ---- cena
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,30);
 scene.add(body,new T.HemisphereLight('#ffffff','#9aa6ba',.72));
