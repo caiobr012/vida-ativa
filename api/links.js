@@ -4,7 +4,8 @@ const num = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.min(1
 const lista = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []);
 const cod = (v) => { const s = txt(v, 40); if (!/^[a-z0-9_]+$/i.test(s)) throw new Erro(400, 'Pedido inválido.'); return s; };
 const opc = (o, i) => { for (const c of ['n', 'd', 's']) if (i?.[c] != null) o[c] = Math.min(600, num(i[c])); return o; };
-const itens = (v) => lista(v, 60).map((i) => opc({ ex: cod(i.ex), meta: txt(i.meta, 80), bi: i.bi ? 1 : 0 }, i));
+const qts = (o, i) => { if (i.c && typeof i.c === 'object') o.c = Object.fromEntries(['aq', 'ws', 'bs', 'ds'].map((k) => [k, Math.min(20, Math.round(num(i.c[k])))])); return o; };
+const itens = (v) => lista(v, 60).map((i) => qts(opc({ ex: cod(i.ex), meta: txt(i.meta, 80), bi: i.bi ? 1 : 0 }, i), i));
 const ficha = (d) => ({ nome: txt(d.nome, 80), tm: opc({}, d.tm), it: itens(d.it) });
 // Só entra no link o que está listado aqui. Percurso, observações e medidas nunca saem.
 const FORMA = {

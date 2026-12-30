@@ -12,7 +12,7 @@ function plano(fs,H){let m=null;const cab=fs.length>1?74:0;
   const n=lin.reduce((a,b)=>a+b,0),rh=(H-lin.length*cab-(lin.length-1)*GAP)/n,par=li>=700?2:1,fig=Math.min(li*(par>1?.31:.4),(rh-14)*1.18,340),alt=Math.min(rh,fig/1.18+18);
   const nota=Math.min(fig*(par>1?1.2:1),li*.42);if(!m||nota>m.nota)m={c,k,lc,li,lin,cab,rh:alt,fig,par,nota}}
  return m}
-function quebra(g,t,larg,max){const r=[];let l='';for(const p of String(t).split(/\s+/)){const x=l?l+' '+p:p;if(g.measureText(x).width<=larg||!l)l=x;else{r.push(l);l=p}}r.push(l);
+function quebra(g,t,larg,max){const r=[];let l='';for(const p of String(t).split(/ +/)){const x=l?l+' '+p:p;if(g.measureText(x).width<=larg||!l)l=x;else{r.push(l);l=p}}r.push(l);
  const corta=s=>{if(g.measureText(s).width<=larg)return s;while(s&&g.measureText(s+'…').width>larg)s=s.slice(0,-1);return s.trimEnd()+'…'};
  return r.length>max?[...r.slice(0,max-1).map(corta),corta(r.slice(max-1).join(' '))]:r.map(corta)}
 const caixa=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
@@ -30,7 +30,7 @@ async function desenha(d,vivo){
  const nx=fs.reduce((a,f)=>a+f.it.length,0),dias=f=>(f.dias||[]).map(x=>DS[x]).join(', ');
  g.fillStyle=COR.mut;g.font=F(400,30);g.fillText([so?dias(fs[0]):`${fs.length} fichas`,nEx(nx)].filter(Boolean).join(' · '),MG,MG+54+tit.length*70-22);
  if(mapa){const r=rolesOf(fs[0].it.map(i=>i.ex));await fig({ex:'mapa',t:0,roles:r},LG-MG-310,MG-10,150,250,0);await fig({ex:'mapa',t:0,roles:r,az:180},LG-MG-150,MG-10,150,250,0)}
- let y=topo,q=0;
+ let y=topo,q=0;const usa={};
  for(const n of P.lin){for(let c=0;c<P.c&&q<fs.length;c++,q++){const f=fs[q],x0=MG+c*(P.lc+GAP);
   if(P.cab){g.fillStyle=COR.azul;g.fillRect(x0,y,P.lc,5);const dd=dias(f);g.font=F(600,24);const ld=dd?g.measureText(dd).width+16:0;g.fillStyle=COR.mut;if(dd)g.fillText(dd,x0+P.lc-ld+16,y+44);
    g.fillStyle=COR.ink;let t=32;g.font=F(700,t);while(t>21&&g.measureText(f.nome).width>P.lc-ld)g.font=F(700,--t);g.fillText(quebra(g,f.nome,P.lc-ld,1)[0],x0,y+45)}
@@ -39,14 +39,14 @@ async function desenha(d,vivo){
    if(i%lin){g.fillStyle=COR.line;g.fillRect(x,yy-4,P.li,1.5)}
    let tx=x;if(tem){const o={ex:it.ex,roles:rolesOf([it.ex])};if(dois){await fig({...o,t:0},x,yy+4,w,h);await fig({...o,t:1},x+w+10,yy+4,w,h);tx=x+2*w+34}else{await fig({...o,t:Rig.iso(it.ex)?0:POSE},x,yy+4,w,h);tx=x+w+(P.par>1?24:16)}}
    // textos: diminuem juntos até caber na altura da linha
-   const lt=x+P.li-tx,cf={...TMD,...f.tm},s=it.n??cf.n,d1=it.d??cf.d,ds=it.s??cf.s,gi=junto.findIndex(a=>a.includes(i));
-   const meta=`${s} ${s===1?'série':'séries'}${ds?` de ${ds} s`:''}${it.meta?', '+it.meta:''}`,ult=G.find(a=>a.includes(i)).at(-1)===i,sub=[gi>=0?nomeG(junto[gi].length)+(junto.length>1?' '+(gi+1):''):'',d1&&ult?`Intervalo de ${segT(d1)}`:''].filter(Boolean).join(' · ');
-   let t=Math.min(40,Math.max(14,h*.24)),L;for(;;t-=.5){const b=Math.max(11,t*.82);g.font=F(700,t);const a=quebra(g,e.n,lt,2);g.font=F(400,b);const m=quebra(g,meta,lt,2),z=sub?quebra(g,sub,lt,1):[];L={t,b,a,m,z,h:a.length*t*1.16+(m.length+z.length)*b*1.26};
-    const cortou=[...a,...m,...z].some(v=>v.endsWith('…'));if((L.h<=h&&!cortou)||t<=13){if(L.h>h)L.z=[];break}if(L.h<=h&&t<=17)break}
+   const lt=x+P.li-tx,ct=cont(f.it,i,f.tm),ds=it.s??f.tm?.s,gi=junto.findIndex(a=>a.includes(i));
+   Object.keys(QT).forEach(k=>ct[k]&&(usa[k]=1));const qt=contT(ct)+(ds?` de ${ds}\u00a0s`:''),meta=it.meta||'',sub=gi>=0?nomeG(junto[gi].length)+(junto.length>1?' '+(gi+1):''):'';
+   let t=Math.min(40,Math.max(14,h*.24)),L;for(;;t-=.5){const b=Math.max(11,t*.82);g.font=F(700,t);const a=quebra(g,e.n,lt,2);g.font=F(600,b);const n=quebra(g,qt,lt,2);g.font=F(400,b);const m=meta?quebra(g,meta,lt,2):[],z=sub?quebra(g,sub,lt,1):[];L={t,b,a,n,m,z,h:a.length*t*1.16+(n.length+m.length+z.length)*b*1.26};
+    const cortou=[...a,...n,...m,...z].some(v=>v.endsWith('…'));if((L.h<=h&&!cortou)||t<=13){if(L.h>h)L.m=L.m.slice(0,1);break}if(L.h<=h&&t<=17)break}
    d.menor=Math.min(d.menor||99,L.b);let ty=yy+4+(h-L.h)/2;g.fillStyle=COR.ink;g.font=F(700,L.t);for(const v of L.a){ty+=L.t*1.16;g.fillText(v,tx,ty-L.t*.22)}
-   g.font=F(400,L.b);for(const v of L.m){ty+=L.b*1.26;g.fillText(v,tx,ty-L.b*.26)}g.fillStyle=gi>=0?COR.azul:COR.mut;for(const v of L.z){ty+=L.b*1.26;g.fillText(v,tx,ty-L.b*.26)}}
+   g.fillStyle=COR.azul;g.font=F(600,L.b);for(const v of L.n){ty+=L.b*1.26;g.fillText(v,tx,ty-L.b*.26)}g.fillStyle=COR.ink;g.font=F(400,L.b);for(const v of L.m){ty+=L.b*1.26;g.fillText(v,tx,ty-L.b*.26)}g.fillStyle=COR.mut;for(const v of L.z){ty+=L.b*1.26;g.fillText(v,tx,ty-L.b*.26)}}
  }y+=P.cab+n*P.rh+GAP}
- g.font=F(600,24);g.fillStyle=COR.azul;g.fillText('VidaAtiva',MG,pg.height-MG+14);g.font=F(400,24);g.fillStyle=COR.mut;const s=location.host;g.fillText(s,LG-MG-g.measureText(s).width,pg.height-MG+14);
+ g.font=F(400,22);g.fillStyle=COR.mut;g.fillText(Object.keys(QT).filter(k=>usa[k]).map(k=>`${QT[k][0]} = ${QT[k][2]}`).join('   '),MG,pg.height-MG+14);const s='VidaAtiva · '+location.host;g.fillText(s,LG-MG-g.measureText(s).width,pg.height-MG+14);
  return pg}
 const POSE=.5;
 

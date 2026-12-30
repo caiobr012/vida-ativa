@@ -4,41 +4,63 @@
 // é isso que mantém a página viva e mostra os controles do sistema (anterior, pausar, próximo).
 const TMD={n:3,d:60,s:0}; // séries, intervalo (s), tempo da série (0 = livre)
 const segT=d=>d<60?d+' s':d%60?mmss(d)+' min':d/60+' min';
+// ---------- composição das séries de um exercício: aquecimento, normal, bi-set e drop set, nesta ordem
+const QT={aq:['AQ','Aquecimento','aquecimento'],ws:['WS','Normal','série normal'],bs:['BS','Bi-set','bi-set'],ds:['DS','Drop set','drop set']};
+const ligado=(it,i)=>!!((it[i].bi&&i<it.length-1)||(i&&it[i-1].bi));
+// sem quantidades próprias, vale o número de séries da ficha
+const cont=(it,i,tm)=>{const x=it[i],l=ligado(it,i),z={aq:0,ws:0,bs:0,ds:0};if(!x.c){z[l?'bs':'ws']=x.n??tm?.n??TMD.n;return z}Object.assign(z,x.c);if(!l){z.ws+=z.bs;z.bs=0}return z};
+const soma=c=>c.aq+c.ws+c.bs+c.ds;
+const contT=c=>Object.keys(QT).filter(k=>c[k]).map(k=>`${c[k]}x\u00a0${QT[k][0]}`).join(' + ');
+// junta ou separa do próximo; ao juntar, as séries normais viram bi-set
+const juntar2=(it,i)=>{const antes=it.map((_,j)=>ligado(it,j));it[i].bi=it[i].bi?0:1;it.forEach((x,j)=>{if(x.c&&!antes[j]&&ligado(it,j))x.c={...x.c,bs:(x.c.bs||0)+(x.c.ws||0),ws:0}})};
 const Timer=(()=>{
 const cfg=(x,c)=>x[c]??S.live.tm?.[c]??TMD[c],SOM=()=>S.user.som||'';
-const onde=()=>{const L=S.live,t=L&&L.t;if(!t)return null;const k=L.it.findIndex(x=>x.u===t.u);if(k<0)return null;const G=grupos(L.it),g=G.findIndex(a=>a.includes(k)),x0=L.it[G[g][0]];return{L,t,k,G,g,gr:G[g],x:L.it[k],x0,n:Math.max(cfg(x0,'n'),t.r+1)}};
-const destino=o=>{if(o.t.r+1<o.n)return{k:o.gr[0],r:o.t.r+1};const h=o.G.slice(o.g+1).find(a=>(o.L.it[a[0]].ft||0)<cfg(o.L.it[a[0]],'n'));return h?{k:h[0],r:o.L.it[h[0]].ft||0}:null};
+const conta=k=>cont(S.live.it,k,S.live.tm),total=k=>soma(conta(k)),ft=k=>S.live.it[k].ft||0;
+// todas as séries do treino em ordem: k = exercício, r = número da série nele, v = volta do bi-set
+const roteiro=G=>G.flatMap((gr,g)=>{const C=gr.map(conta),p=[],vs=Math.max(...C.map(c=>c.bs));
+ gr.forEach((k,i)=>{for(let r=0;r<C[i].aq+C[i].ws;r++)p.push({g,k,r,t:r<C[i].aq?'aq':'ws'})});
+ for(let v=0;v<vs;v++)gr.forEach((k,i)=>{if(v<C[i].bs)p.push({g,k,r:C[i].aq+C[i].ws+v,t:'bs',v})});
+ gr.forEach((k,i)=>{const b=C[i].aq+C[i].ws+C[i].bs;for(let r=0;r<C[i].ds;r++)p.push({g,k,r:b+r,t:'ds'})});return p});
+const onde=()=>{const L=S.live,t=L&&L.t;if(!t)return null;const k=L.it.findIndex(x=>x.u===t.u);if(k<0)return null;const G=grupos(L.it),g=G.findIndex(a=>a.includes(k)),seq=roteiro(G);let p=seq.findIndex(s=>s.k===k&&s.r===t.r);if(p<0)p=seq.map(s=>s.k).lastIndexOf(k);
+ return{L,t,k,G,g,gr:G[g],x:L.it[k],x0:L.it[G[g][0]],n:Math.max(total(k),t.r+1),seq,p,st:seq[p]}};
+const destino=o=>o.seq.slice(o.p+1).find(s=>s.r>=ft(s.k)&&!(s.k===o.k&&s.r<=o.t.r))||null;
+// no bi-set, o intervalo só vem depois do último exercício da volta
+const descanso=(o,q)=>o.st.v!=null&&q.v===o.st.v&&q.g===o.st.g?0:cfg(o.st.t==='bs'?o.x0:o.x,'d');
 const resta=t=>t.d?Math.max(0,t.a0+t.d-elapsed()):null;
 
 // ---------- séries: a linha nova já vem com os números da anterior (ou do último treino) e só conta quando a série termina
-function prepara(k){const x=S.live.it[k],u=x.sets.at(-1);if(u.man){delete u.man;return}if(u.auto)return;
- if(!(u.reps>0)&&!u.feito){const a=x.sets.length===1&&lastOf(x.ex)?.find(s=>s.t!=='aq');if(a&&u.kg===''&&u.reps==='')Object.assign(u,{kg:a.kg,reps:a.reps,auto:1});return}
- const b=x.sets.filter(s=>s.t!=='drop').at(-1)||u;x.sets.push({kg:b.kg,reps:b.reps,t:'',...(b.reps>0?{auto:1}:{})})}
+const LINHA={aq:'aq',ws:'',bs:'bi',ds:'drop'};
+function prepara(k,r){const x=S.live.it[k],u=x.sets.at(-1),c=conta(k),q=r<c.aq?'aq':r<c.aq+c.ws?'ws':r<c.aq+c.ws+c.bs?'bs':'ds',tp=LINHA[q];if(u.man){delete u.man;return}if(u.auto)return;
+ if(u.reps>0&&!u.feito&&x.sets.length===r+1){u.t=u.t||tp;return} // já preenchida antes de começar
+ const ult=()=>{const h=lastOf(x.ex);return h&&(q==='aq'?h.find(s=>s.t==='aq'):h.find(s=>s.t!=='aq'))};
+ if(!(u.reps>0)&&!u.feito){u.t=tp;const a=x.sets.length===1&&ult();if(a&&u.kg===''&&u.reps==='')Object.assign(u,{kg:a.kg,reps:a.reps,auto:1});return}
+ let b=x.sets.filter(s=>s.t!=='drop').at(-1)||u;if(q!=='aq'&&b.t==='aq')b=ult()||{kg:'',reps:''};x.sets.push({kg:b.kg,reps:b.reps,t:tp,...(b.reps>0?{auto:1}:{})})}
 const semPendente=x=>{if(x.sets.length>1&&x.sets.at(-1).auto)x.sets.pop()};
-function conclui(o){const x=o.x;x.ft=o.t.r+1;const u=x.sets.filter(s=>!s.man).at(-1);if(u){u.feito=1;const b=best(x.ex);if(u.reps>0&&b&&num(u.kg)>b.kg)toast(`Novo recorde em ${EX[x.ex].n}: ${nf(u.kg)} kg`)}x.sets.forEach(s=>{if(!s.man)delete s.auto})}
-const fase=(k,r,f,a0,d)=>{const L=S.live,x=L.it[k];L.t={u:x.u,r,f,a0,d:f==='serie'?cfg(x,'s'):d||0};if(f==='serie')prepara(k)};
+function conclui(o){const x=o.x;x.ft=o.t.r+1;const u=x.sets.filter(s=>!s.man).at(-1);if(u){u.feito=1;const b=best(x.ex);if(u.reps>0&&b&&u.t!=='aq'&&num(u.kg)>b.kg)toast(`Novo recorde em ${EX[x.ex].n}: ${nf(u.kg)} kg`)}x.sets.forEach(s=>{if(!s.man)delete s.auto})}
+const fase=(k,r,f,a0,d)=>{const L=S.live,x=L.it[k];L.t={u:x.u,r,f,a0,d:f==='serie'?cfg(x,'s'):d||0};if(f==='serie')prepara(k,r)};
+// mais uma série do último tipo do exercício
+const extra=k=>{const c=conta(k),q=['ds','bs','ws','aq'].find(z=>c[z])||'ws';c[q]++;S.live.it[k].c=c};
 
 // ---------- passos
 function segue(a0){const o=onde();if(!o||o.t.f==='fim')return;
- if(o.t.f==='serie'){conclui(o);const i=o.gr.indexOf(o.k);if(i<o.gr.length-1)return fase(o.gr[i+1],o.t.r,'serie',a0);if(!destino(o))return fase(o.k,o.t.r,'fim',a0);const d=cfg(o.x0,'d');if(d)return fase(o.k,o.t.r,'rest',a0,d)}
- const q=destino(o);q?fase(q.k,q.r,'serie',a0):fase(o.k,o.t.r,'fim',a0)}
+ if(o.t.f==='serie')conclui(o);const q=destino(o);if(!q)return fase(o.k,o.t.r,'fim',a0);
+ if(o.t.f==='serie'){const d=descanso(o,q);if(d)return fase(o.k,o.t.r,'rest',a0,d)}
+ fase(q.k,q.r,'serie',a0)}
 const retoma=()=>{const L=S.live;if(L?.p){L.par+=Date.now()-L.p;L.p=0}};
-const reabre=(k,r)=>{const x=S.live.it[k];x.ft=r;const u=x.sets.at(-1);delete u.feito;if(u.reps>0)u.auto=1;fase(k,r,'serie',elapsed())};
-const T={onde,cfg,resta,destino,
- comeca(k,r){const o=onde();if(o&&o.t.f==='serie'&&o.k!==k)semPendente(o.x);retoma();fase(k,r??(S.live.it[k].ft||0),'serie',elapsed());mudou()},
+// volta para uma série: se já tinha sido feita, reabre
+const reabre=(k,r)=>{const x=S.live.it[k];if(ft(k)>r){x.ft=r;const u=x.sets.at(-1);delete u.feito;if(u.reps>0)u.auto=1}fase(k,r,'serie',elapsed())};
+const T={onde,cfg,resta,destino,extra,
+ comeca(k,r){const o=onde();if(o&&o.t.f==='serie'&&o.k!==k)semPendente(o.x);retoma();r=r??ft(k);if(r>=total(k))extra(k);fase(k,r,'serie',elapsed());mudou()},
  proximo(){if(!onde())return;retoma();segue(elapsed());mudou()},
- pulaEx(){const o=onde();if(!o||o.t.f==='fim')return;retoma();if(o.t.f==='serie')o.gr.forEach(k=>semPendente(o.L.it[k]));const h=o.G[o.g+1];h?fase(h[0],o.L.it[h[0]].ft||0,'serie',elapsed()):fase(o.k,o.t.r,'fim',elapsed());mudou()},
- volta(){const o=onde();if(!o)return;retoma();const{t,gr,g,G,L}=o;
-  if(t.f!=='serie')reabre(o.k,Math.max(0,(o.x.ft||1)-1));
-  else{const i=gr.indexOf(o.k);let k,r;if(i)[k,r]=[gr[i-1],t.r];else if(t.r)[k,r]=[gr.at(-1),t.r-1];else if(g){k=G[g-1].at(-1);r=Math.max(0,(L.it[k].ft||1)-1)}else{t.a0=elapsed();return mudou()}semPendente(o.x);L.it[k].ft?reabre(k,r):fase(k,r,'serie',elapsed())}
-  mudou()},
+ pulaEx(){const o=onde();if(!o||o.t.f==='fim')return;retoma();if(o.t.f==='serie')o.gr.forEach(k=>semPendente(o.L.it[k]));const h=o.seq.find(s=>s.g>o.g&&s.r>=ft(s.k));h?fase(h.k,h.r,'serie',elapsed()):fase(o.k,o.t.r,'fim',elapsed());mudou()},
+ volta(){const o=onde();if(!o)return;retoma();if(o.t.f!=='serie')reabre(o.k,o.t.r);else if(o.p>0){semPendente(o.x);const s=o.seq[o.p-1];reabre(s.k,s.r)}else o.t.a0=elapsed();mudou()},
  pausa(){const L=S.live;if(!L)return;L.p?retoma():L.p=Date.now();mudou()},
  mais(s){const o=onde();if(o?.t.f!=='rest')return;o.t.d+=s;mudou()},
  passo,mudou,som:()=>som(),cedeu:()=>cedeu,assume(){cedeu=0;chave='';mudou()},
  // sessões iniciadas em versões anteriores ainda não têm os campos do timer
- abre(){const L=S.live;if(!L)return;L.it.forEach(x=>x.u=x.u||uid());if(!L.t&&L.it.length){const x=L.it[0];x.ft=x.sets.filter(s=>s.reps>0).length;fase(0,x.ft,'serie',elapsed())}},
- textos(){const o=onde();if(!o)return null;const{t,x,L}=o,nome=k=>EX[L.it[k].ex].n,s=(r,n)=>`Série ${r+1} de ${n}`,q=destino(o),i=o.gr.indexOf(o.k),dt=q&&nome(q.k)+(q.k===o.gr[0]?`, série ${q.r+1}`:'');
-  return t.f==='fim'?{f:'Fim da ficha',ex:(m=>m?`${m===1?'1 exercício ficou':m+' exercícios ficaram'} sem terminar`:'Todos os exercícios feitos')(o.G.reduce((a,g)=>a+(g.some(k=>(L.it[k].ft||0)<cfg(L.it[g[0]],'n'))?1:0),0)),dp:''}:t.f==='rest'?{f:'Intervalo',ex:nome(o.k),dp:'Depois: '+(dt||'fim da ficha')}:{f:s(t.r,o.n),ex:nome(o.k),dp:'Depois: '+(i<o.gr.length-1?nome(o.gr[i+1]):!q?'fim da ficha':cfg(o.x0,'d')?`intervalo de ${segT(cfg(o.x0,'d'))}`:dt)}}};
+ abre(){const L=S.live;if(!L)return;L.it.forEach(x=>x.u=x.u||uid());if(!L.t&&L.it.length){const x=L.it[0];x.ft=x.sets.filter(s=>s.reps>0).length;if(x.ft>=total(0))extra(0);fase(0,x.ft,'serie',elapsed())}},
+ textos(){const o=onde();if(!o)return null;const{t,x,L}=o,nome=k=>EX[L.it[k].ex].n,q=destino(o),tp=s=>s.t==='aq'||s.t==='ds'?', '+QT[s.t][2]:'',dt=q&&nome(q.k)+(q.r?`, série ${q.r+1}`:'')+tp(q),d=q&&t.f==='serie'&&descanso(o,q);
+  return t.f==='fim'?{f:'Fim da ficha',ex:(m=>m?`${m===1?'1 exercício ficou':m+' exercícios ficaram'} sem terminar`:'Todos os exercícios feitos')(L.it.filter((_,k)=>ft(k)<total(k)).length),dp:''}:t.f==='rest'?{f:'Intervalo',ex:nome(o.k),dp:'Depois: '+(dt||'fim da ficha')}:{f:`Série ${t.r+1} de ${o.n}${o.st.t==='ws'?'':', '+QT[o.st.t][2]}`,ex:nome(o.k),dp:'Depois: '+(!q?'fim da ficha':d?`intervalo de ${segT(d)}`:dt)}}};
 
 let visto=+(localStorage.getItem('vidaativa.vis')||0),gravado=0;
 function passo(folga=0){const L=S.live;if(!L?.t)return;const ag=Date.now();

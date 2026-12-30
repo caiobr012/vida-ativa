@@ -41,8 +41,8 @@ test('link é público, filtra campos e só o dono desativa', async () => {
   assert.equal((await A('POST', '/api/links', { ...d, dados: { ...d.dados, nome: 'Treino A2' } })).b.id, id);
   await B('DELETE', '/api/links?id=' + id, {});
   assert.equal((await X('GET', '/api/links?id=' + id)).b.dados.nome, 'Treino A2');
-  const pl = await A('POST', '/api/links', { tipo: 'plano', ref: 't1', dados: { nome: 'ABC', fichas: [{ nome: 'A', tm: { n: 4, d: 90, x: 1 }, it: [{ ex: 'supino', s: 40, nota: 'x' }] }] } });
-  assert.deepEqual((await X('GET', '/api/links?id=' + pl.b.id)).b.dados, { nome: 'ABC', fichas: [{ nome: 'A', tm: { n: 4, d: 90 }, it: [{ ex: 'supino', meta: '', bi: 0, s: 40 }] }] });
+  const pl = await A('POST', '/api/links', { tipo: 'plano', ref: 't1', dados: { nome: 'ABC', fichas: [{ nome: 'A', tm: { n: 4, d: 90, x: 1 }, it: [{ ex: 'supino', s: 40, nota: 'x', c: { aq: 1, ws: 2, ds: 99, z: 1 } }] }] } });
+  assert.deepEqual((await X('GET', '/api/links?id=' + pl.b.id)).b.dados, { nome: 'ABC', fichas: [{ nome: 'A', tm: { n: 4, d: 90 }, it: [{ ex: 'supino', meta: '', bi: 0, s: 40, c: { aq: 1, ws: 2, bs: 0, ds: 20 } }] }] });
   const at = await A('POST', '/api/links', { tipo: 'atividade', ref: 'r1', dados: { mod: 'corrida', dist: 5, rota: [[1, 2]], nota: 'x' } });
   assert.equal((await X('GET', '/api/links?id=' + at.b.id)).b.dados.rota, undefined);
   await A('DELETE', '/api/links?id=' + id, {});
