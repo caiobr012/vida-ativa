@@ -11,7 +11,7 @@ async function daLiga(id, u) {
   return { ...l, hoje: hojeEm(l.fuso) };
 }
 const soDono = (l, u) => { if (l.dono !== u.id) throw new Erro(403, 'Só quem criou a liga pode fazer isso.'); };
-const minhas = (u) => q('select l.id,l.nome,l.fim,(select count(*)::int from membros x where x.liga=l.id) n from ligas l join membros m on m.liga=l.id where m.usuario=$1 order by m.quando desc', [u.id]);
+const minhas = (u) => q('select l.id,l.nome,l.fim,l.dono=$1 as minha,(select count(*)::int from membros x where x.liga=l.id) n from ligas l join membros m on m.liga=l.id where m.usuario=$1 order by m.quando desc', [u.id]);
 
 async function abrir(id, u) {
   const l = await daLiga(id, u), seg = segunda(l.hoje);
@@ -84,7 +84,6 @@ export default rota(async (req) => {
       const estreia = !ant.length || ant.some((x) => x.desde > l.hoje && x.desde !== x.semana), desde = estreia ? mais(l.hoje, 1) : mais(seg, 7), semana = segunda(desde);
       if (l.fim && desde > l.fim) throw new Erro(400, 'A liga termina antes da próxima rodada.');
       await q('insert into escalacoes(liga,usuario,semana,desde,time) values ($1,$2,$3,$4,$5) on conflict (liga,usuario,semana) do update set time=excluded.time,desde=excluded.desde', [l.id, u.id, semana, desde, JSON.stringify(time)]);
-      await q('update membros set time_nome=$3 where liga=$1 and usuario=$2', [l.id, u.id, txt(b.nome, 30)]);
       return { semana, desde };
     }
     case 'reagir': {
@@ -106,6 +105,26 @@ export default rota(async (req) => {
       const l = await daLiga(b.id, u); soDono(l, u);
       if (b.usuario === u.id) throw new Erro(400, 'Para sair, use Sair da liga.');
       await tirar(l.id, String(b.usuario));
+      return { ok: true };
+    }
+    case 'time': {
+      const l = await daLiga(b.id, u);
+      await q('update membros set time_nome=$3 where liga=$1 and usuario=$2', [l.id, u.id, txt(b.nome, 30)]);
+      return { ok: true };
+    }
+    case 'editar': {
+      const l = await daLiga(b.id, u); soDono(l, u);
+      const nome = txt(b.nome, 40), seg = segunda(l.hoje);
+      if (!nome) throw new Erro(400, 'Dê um nome para a liga.');
+      // rodadas: null mantém a data, 0 tira o fim, N encerra N rodadas a partir da atual
+      const fim = b.rodadas === 0 ? null : [1, 4, 8, 12].includes(b.rodadas) ? mais(seg, 7 * b.rodadas - 1) : l.fim;
+      await q('update ligas set nome=$2,fim=$3 where id=$1', [l.id, nome, fim]);
+      return { ok: true };
+    }
+    case 'passar': {
+      const l = await daLiga(b.id, u); soDono(l, u);
+      const r = await q('update ligas set dono=m.usuario from membros m where ligas.id=$1 and m.liga=ligas.id and m.usuario::text=$2 returning dono', [l.id, String(b.usuario)]);
+      if (!r.length) throw new Erro(404, 'Essa pessoa não está mais na liga.');
       return { ok: true };
     }
     case 'convite': {

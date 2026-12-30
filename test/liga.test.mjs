@@ -88,6 +88,22 @@ test('foto: só imagem, visível para a pessoa e para a liga', async () => {
   assert.equal((await B('DELETE', '/api/foto', {})).b.foto, null);
   assert.equal((await A('GET', '/api/foto?u=' + B.id)).s, 404);
 });
+test('gerenciar: várias ligas, nome do time, edição e administração', async () => {
+  const dois = (await A.liga('criar', { nome: 'Outra', semanas: 0, fuso })).b.id;
+  assert.deepEqual((await A('GET', '/api/liga')).b.ligas.map((l) => [l.nome, l.minha]).sort(), [['Outra', true], ['Turma', true]]);
+  await A.liga('time', { id, nome: 'Raposas' }); await A.liga('time', { id: dois, nome: 'Lobos' });
+  assert.equal((await B('GET', '/api/liga?id=' + id)).b.membros.find((m) => m.id === A.id).time, 'Raposas');
+  assert.equal((await B.liga('editar', { id, nome: 'X' })).s, 403);
+  assert.equal((await A.liga('editar', { id, nome: '' })).s, 400);
+  const fim = (await A('GET', '/api/liga?id=' + id)).b.liga.fim, ver = async () => { const l = (await A('GET', '/api/liga?id=' + id)).b.liga; return [l.nome, l.fim]; };
+  await A.liga('editar', { id, nome: 'Turma 2', rodadas: null }); assert.deepEqual(await ver(), ['Turma 2', fim]);
+  await A.liga('editar', { id, nome: 'Turma 2', rodadas: 0 }); assert.deepEqual(await ver(), ['Turma 2', null]);
+  await A.liga('editar', { id, nome: 'Turma', rodadas: 1 }); assert.deepEqual(await ver(), ['Turma', mais(seg, 6)]);
+  assert.equal((await A.liga('passar', { id, usuario: X.id })).s, 404);
+  await A.liga('passar', { id, usuario: B.id }); assert.equal((await A.liga('editar', { id, nome: 'X' })).s, 403);
+  await B.liga('passar', { id, usuario: A.id });
+  assert.equal((await A.liga('excluir', { id: dois })).s, 200); assert.equal((await A('GET', '/api/liga')).b.ligas.length, 1);
+});
 test('saída, remoção e troca de dono', async () => {
   assert.equal((await B.liga('remover', { id, usuario: C.id })).s, 403);
   assert.equal((await A.liga('remover', { id, usuario: C.id })).s, 200);
