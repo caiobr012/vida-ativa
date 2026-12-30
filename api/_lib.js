@@ -54,10 +54,18 @@ create table if not exists ligas (
   dono uuid not null references usuarios(id) on delete cascade,
   codigo text not null unique,
   fuso text not null,
-  inicio text not null,
+  inicio text,
   fim text,
   criado_em timestamptz not null default now()
 );
+do $$ begin
+  -- inicio vazio: liga em preparação. As ligas antigas, que começavam no meio da semana, voltam para a preparação.
+  if not exists (select 1 from information_schema.columns where table_schema=current_schema() and table_name='ligas' and column_name='rodadas') then
+    alter table ligas alter column inicio drop not null;
+    alter table ligas add column rodadas integer not null default 0;
+    update ligas set rodadas=(select case when x is null then 0 when x<=6 then 4 when x<=10 then 8 else 12 end from (select round((fim::date-inicio::date)/7.0) x) y), inicio=null, fim=null;
+  end if;
+end $$;
 create table if not exists membros (
   liga text not null references ligas(id) on delete cascade,
   usuario uuid not null references usuarios(id) on delete cascade,

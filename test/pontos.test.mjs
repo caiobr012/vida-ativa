@@ -32,18 +32,18 @@ test('atleta: melhor treino do dia e no máximo 5 dias', () => {
   assert.equal(Placar.atleta(L, 'b', '2026-12-28'), 58);
   assert.equal(Placar.atleta(L, 'b', '2026-12-28', 'corrida'), 20);
 });
-test('time: posição, capitão em dobro, reserva de luxo e estreia', () => {
+test('time: posição, capitão em dobro, e reserva de luxo', () => {
   const f = [['b', '2026-12-28', 'musculacao', 10], ['b', '2026-12-29', 'corrida', 15], ['c', '2026-12-29', 'corrida', 13], ['e', '2026-12-30', 'musculacao', 15]];
-  const t = (cap, r = { u: 'e', m: 'musculacao' }, desde = '2026-12-28') => Placar.time(liga(f, [{ u: 'a', semana: '2026-12-28', desde, time: { t: [{ u: 'b', m: 'musculacao' }, { u: 'c', m: 'corrida' }, { u: 'd', m: 'corrida' }], cap, r } }]), 'a', '2026-12-28');
+  const t = (cap, r = { u: 'e', m: 'musculacao' }) => Placar.time(liga(f, [{ u: 'a', semana: '2026-12-28', time: { t: [{ u: 'b', m: 'musculacao' }, { u: 'c', m: 'corrida' }, { u: 'd', m: 'corrida' }], cap, r } }]), 'a', '2026-12-28');
   assert.equal(t(0).total, 48); // 20 + 13 + 15 do reserva no lugar de d
   assert.ok(t(0).t[2].saiu && t(0).r.entrou);
   assert.equal(t(0, null).total, 33);
-  assert.equal(t(0, null, '2026-12-29').total, 13); // estreia: o dia 28 não conta
   assert.equal(Placar.time(liga(f, []), 'a', '2026-12-28'), null);
 });
 test('o time vale até ser trocado e o empate divide a posição', () => {
-  const L = liga([['b', '2026-12-24', 'corrida', 10], ['b', '2026-12-28', 'corrida', 10], ['c', '2026-12-28', 'corrida', 10]], [{ u: 'a', semana: '2026-12-21', desde: '2026-12-24', time: { t: [{ u: 'b', m: 'corrida' }], cap: 0, r: null } }], 3);
+  const L = liga([['b', '2026-12-24', 'corrida', 10], ['b', '2026-12-28', 'corrida', 10], ['c', '2026-12-28', 'corrida', 10]], [{ u: 'a', semana: '2026-12-21', time: { t: [{ u: 'b', m: 'corrida' }], cap: 0, r: null } }], 3);
   assert.deepEqual(Placar.ranking(L, 'times', '').map((x) => [x.m.id, x.p, x.pos]), [['a', 40, 1], ['b', 0, 2], ['c', 0, 2]]);
   assert.deepEqual(Placar.ranking(L, 'atletas', '2026-12-28').map((x) => x.pos), [1, 1, 3]);
+  assert.deepEqual(Placar.semanas({ liga: { inicio: null, seg: '2026-12-28' } }), []); assert.deepEqual(Placar.semanas({ liga: { inicio: '2027-01-04', seg: '2026-12-28', hoje: '2026-12-30' } }), []);
   assert.equal(segunda('2027-01-03'), '2026-12-28'); assert.equal(Placar.seg('2027-01-04'), '2027-01-04');
 });

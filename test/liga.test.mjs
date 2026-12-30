@@ -28,7 +28,7 @@ test('liga: criar, convite e entrada', async () => {
   assert.equal((await A.liga('criar', { nome: ' ' })).s, 400);
   id = (await A.liga('criar', { nome: 'Turma', semanas: 4, fuso })).b.id;
   const l = (await A('GET', '/api/liga?id=' + id)).b; codigo = l.liga.codigo;
-  assert.equal(l.liga.inicio, hoje); assert.equal(segunda(l.liga.fim), mais(l.liga.fim, -6));
+  assert.deepEqual([l.liga.inicio, l.liga.fim, l.liga.rodadas], [null, null, 4]);
   assert.equal((await X('GET', '/api/liga?id=' + id)).s, 404);
   const c = (await X('GET', '/api/liga?convite=' + codigo)).b;
   assert.deepEqual([c.nome, c.dono, c.n, c.dentro, c.id], ['Turma', 'Ana', 1, false, undefined]);
@@ -45,7 +45,22 @@ test('pontos vêm dos registros, sem vazar observações, e somem se o treino fo
   const soTexto = JSON.stringify(l, (k, v) => (['id', 'u', 'eu', 'dono', 'codigo'].includes(k) ? undefined : v));
   assert.ok(!/segredo|87|supino|@t\.dev/.test(soTexto), soTexto);
   await B('PUT', '/api/dados', { rev: 1, dados: { ...dados, sess: [] } });
-  l = (await A('GET', '/api/liga?id=' + id)).b; assert.equal(l.feitos.length, 1);
+  l = (await A('GET', '/api/liga?id=' + id)).b; assert.equal(l.mural.length, 1);
+});
+test('iniciar: mercado fecha no próximo domingo e a rodada 1 começa na segunda', async () => {
+  assert.equal((await A('GET', '/api/liga?id=' + id)).b.feitos.length, 0); // em preparação nada conta
+  assert.equal((await B.liga('iniciar', { id })).s, 403);
+  const ini = mais(seg, 7);
+  assert.equal((await A.liga('iniciar', { id })).b.inicio, ini);
+  assert.equal((await A.liga('iniciar', { id })).s, 400);
+  let l = (await A('GET', '/api/liga?id=' + id)).b;
+  assert.deepEqual([l.liga.inicio, l.liga.fim], [ini, mais(ini, 27)]); assert.equal(new Date(mais(ini, -1) + 'T00:00Z').getUTCDay(), 0);
+  assert.equal(l.feitos.length, 0); assert.equal(l.mural.length, 1);
+  await A.liga('editar', { id, nome: 'Turma', rodadas: 8 }); assert.equal((await A('GET', '/api/liga?id=' + id)).b.liga.fim, mais(ini, 55));
+  assert.equal((await B.liga('recomecar', { id })).s, 403); await A.liga('recomecar', { id });
+  l = (await A('GET', '/api/liga?id=' + id)).b.liga; assert.deepEqual([l.inicio, l.fim, l.rodadas], [null, null, 8]);
+  await A.liga('iniciar', { id }); await q('update ligas set inicio=$2,fim=$3 where id=$1', [id, seg, mais(seg, 27)]);
+  assert.equal((await A('GET', '/api/liga?id=' + id)).b.feitos.length, 1);
 });
 test('rodada encerrada fica fechada', async () => {
   const antigo = mais(seg, -10);
@@ -53,18 +68,18 @@ test('rodada encerrada fica fechada', async () => {
   await B('PUT', '/api/dados', { rev: 2, dados: { ativ: [corrida('c1', hoje), corrida('x1', hoje, 9), corrida('x2', antigo)] } });
   assert.deepEqual((await q('select id,dia from feitos where usuario=$1 order by id', [B.id])).map((f) => [f.id, f.dia]), [['c1', hoje], ['x1', antigo]]);
 });
-test('escalação: validação, estreia amanhã e segredo da próxima rodada', async () => {
+test('escalação: validação, sempre para a próxima segunda, e segredo da próxima rodada', async () => {
   const t = (...u) => u.map((p) => ({ u: p.id, m: 'corrida' })), esc = (time) => A.liga('escalar', { id, time, nome: 'Raposas' });
   assert.equal((await esc({ t: t(B, C) })).s, 400);
   assert.equal((await esc({ t: t(A, B, C) })).s, 400);
   assert.equal((await esc({ t: t(B, C, X) })).s, 400);
   assert.equal((await esc({ t: t(B, C, D), cap: 0, r: t(B)[0] })).s, 400);
   assert.equal((await esc({ t: [{ u: B.id, m: 'xadrez' }, ...t(C, D)] })).s, 400);
-  assert.equal((await esc({ t: t(B, C, D), cap: 1, r: t(E)[0] })).b.desde, mais(hoje, 1));
-  assert.equal((await esc({ t: t(B, C, E), cap: 9, r: t(D)[0] })).b.desde, mais(hoje, 1));
+  assert.equal((await esc({ t: t(B, C, D), cap: 1, r: t(E)[0] })).b.desde, mais(seg, 7));
+  assert.equal((await esc({ t: t(B, C, E), cap: 9, r: t(D)[0] })).b.desde, mais(seg, 7));
   assert.equal((await A('GET', '/api/liga?id=' + id)).b.esc.length, 1);
   assert.equal((await B('GET', '/api/liga?id=' + id)).b.esc.length, 0);
-  await q('update escalacoes set desde=$2,semana=$3 where liga=$1', [id, hoje, seg]);
+  await q('update escalacoes set desde=$2,semana=$2 where liga=$1', [id, seg]);
   assert.equal((await B('GET', '/api/liga?id=' + id)).b.esc[0].time.cap, 0);
   assert.equal((await esc({ t: t(C, D, E) })).b.desde, mais(seg, 7));
   assert.equal((await B('GET', '/api/liga?id=' + id)).b.esc.length, 1);

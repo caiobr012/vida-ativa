@@ -17,13 +17,14 @@ async function abrir(id, u) {
   const l = await daLiga(id, u), seg = segunda(l.hoje);
   const [membros, feitos, mural, esc, reac] = await Promise.all([
     q('select u.id,u.nome,f.v as foto,m.time_nome as time,m.entrou from membros m join usuarios u on u.id=m.usuario left join fotos f on f.usuario=u.id where m.liga=$1 order by m.quando', [l.id]),
-    q("select f.usuario u,f.dia d,f.modo m,f.pts p from feitos f join membros m on m.usuario=f.usuario where m.liga=$1 and f.dia>=greatest(m.entrou,$2::text) and f.dia<=$3", [l.id, l.inicio, l.fim || '9999']),
-    q("select f.usuario u,f.id,f.dia d,f.modo m,f.pts p,f.bonus b,f.titulo t,f.detalhe x from feitos f join membros m on m.usuario=f.usuario where m.liga=$1 and f.dia>=greatest(m.entrou,$2::text) and f.dia<=$3 order by f.dia desc,f.criado_em desc limit 60", [l.id, l.inicio, l.fim || '9999']),
+    q("select f.usuario u,f.dia d,f.modo m,f.pts p from feitos f join membros m on m.usuario=f.usuario where m.liga=$1 and f.dia>=greatest(m.entrou,$2::text) and f.dia<=$3", [l.id, l.inicio || '9999', l.fim || '9999']),
+    // o mural mostra os treinos mesmo antes de a liga começar
+    q("select f.usuario u,f.id,f.dia d,f.modo m,f.pts p,f.bonus b,f.titulo t,f.detalhe x from feitos f join membros m on m.usuario=f.usuario where m.liga=$1 and f.dia>=m.entrou and f.dia<=$2 order by f.dia desc,f.criado_em desc limit 60", [l.id, l.fim || '9999']),
     // a escalação da próxima rodada só aparece para o próprio dono do time
-    q('select usuario u,semana,desde,time from escalacoes where liga=$1 and (desde<=$2 or usuario=$3) order by semana', [l.id, l.hoje, u.id]),
+    q('select usuario u,semana,desde,time from escalacoes where liga=$1 and (desde<=$2 or usuario=$3) order by semana', [l.id, l.inicio && l.inicio <= l.hoje ? l.hoje : '', u.id]),
     q('select dono u,feito f,usuario q,emoji e from reacoes where liga=$1', [l.id]),
   ]);
-  return { liga: { id: l.id, nome: l.nome, dono: l.dono, codigo: l.codigo, inicio: l.inicio, fim: l.fim, hoje: l.hoje, seg }, eu: u.id, membros, feitos, mural, esc, reac };
+  return { liga: { id: l.id, nome: l.nome, dono: l.dono, codigo: l.codigo, inicio: l.inicio, fim: l.fim, rodadas: l.rodadas, hoje: l.hoje, seg }, eu: u.id, membros, feitos, mural, esc, reac };
 }
 
 function validarTime(t, ids) {
@@ -56,11 +57,24 @@ export default rota(async (req) => {
       await limite('liga:' + u.id, 10, 60);
       if ((await minhas(u)).length >= 10) throw new Erro(400, 'Você já está em 10 ligas. Saia de uma para criar outra.');
       const id = novoId();
-      // a primeira rodada incompleta não conta na duração
-      await q('insert into ligas(id,nome,dono,codigo,fuso,inicio,fim) values ($1,$2,$3,$4,$5,$6,$7)', [id, nome, u.id, novoId(), fz, hoje, sem ? mais(segunda(hoje), 7 * (sem + (segunda(hoje) === hoje ? 0 : 1)) - 1) : null]);
+      // nasce em preparação: só começa quando quem criou iniciar
+      await q('insert into ligas(id,nome,dono,codigo,fuso,rodadas) values ($1,$2,$3,$4,$5,$6)', [id, nome, u.id, novoId(), fz, sem]);
       await q('insert into membros(liga,usuario,entrou) values ($1,$2,$3)', [id, u.id, hoje]);
       await recalcular(u.id);
       return { id };
+    }
+    case 'iniciar': {
+      // o mercado fecha no próximo domingo (hoje, se já for domingo) e a rodada 1 começa na segunda
+      const l = await daLiga(b.id, u); soDono(l, u);
+      if (l.inicio) throw new Erro(400, 'Esta liga já foi iniciada.');
+      const inicio = mais(segunda(l.hoje), 7);
+      await q('update ligas set inicio=$2,fim=$3 where id=$1 and inicio is null', [l.id, inicio, l.rodadas ? mais(inicio, 7 * l.rodadas - 1) : null]);
+      return { inicio };
+    }
+    case 'recomecar': {
+      const l = await daLiga(b.id, u); soDono(l, u);
+      await q('update ligas set inicio=null,fim=null where id=$1', [l.id]);
+      return { ok: true };
     }
     case 'entrar': {
       await limite('entrarliga:' + u.id, 30, 15);
@@ -79,9 +93,8 @@ export default rota(async (req) => {
     case 'escalar': {
       const l = await daLiga(b.id, u), seg = segunda(l.hoje);
       const ids = (await q('select usuario from membros where liga=$1 and usuario<>$2', [l.id, u.id])).map((x) => x.usuario), time = validarTime(b.time, ids);
-      const ant = await q('select semana,desde from escalacoes where liga=$1 and usuario=$2', [l.id, u.id]);
-      // estreia: o primeiro time vale a partir de amanhã; depois, só para a rodada seguinte
-      const estreia = !ant.length || ant.some((x) => x.desde > l.hoje && x.desde !== x.semana), desde = estreia ? mais(l.hoje, 1) : mais(seg, 7), semana = segunda(desde);
+      // o mercado fecha no domingo: todo time vale a partir da segunda seguinte
+      const desde = mais(seg, 7), semana = desde;
       if (l.fim && desde > l.fim) throw new Erro(400, 'A liga termina antes da próxima rodada.');
       await q('insert into escalacoes(liga,usuario,semana,desde,time) values ($1,$2,$3,$4,$5) on conflict (liga,usuario,semana) do update set time=excluded.time,desde=excluded.desde', [l.id, u.id, semana, desde, JSON.stringify(time)]);
       return { semana, desde };
@@ -116,9 +129,10 @@ export default rota(async (req) => {
       const l = await daLiga(b.id, u); soDono(l, u);
       const nome = txt(b.nome, 40), seg = segunda(l.hoje);
       if (!nome) throw new Erro(400, 'Dê um nome para a liga.');
-      // rodadas: null mantém a data, 0 tira o fim, N encerra N rodadas a partir da atual
-      const fim = b.rodadas === 0 ? null : [1, 4, 8, 12].includes(b.rodadas) ? mais(seg, 7 * b.rodadas - 1) : l.fim;
-      await q('update ligas set nome=$2,fim=$3 where id=$1', [l.id, nome, fim]);
+      // rodadas: null mantém, 0 tira o fim, N encerra N rodadas a partir da atual (ou da primeira, se ainda não começou)
+      const muda = [0, 1, 4, 8, 12].includes(b.rodadas), de = l.inicio > seg ? l.inicio : seg;
+      const fim = !muda ? l.fim : b.rodadas && l.inicio ? mais(de, 7 * b.rodadas - 1) : null;
+      await q('update ligas set nome=$2,fim=$3,rodadas=$4 where id=$1', [l.id, nome, fim, muda && b.rodadas !== 1 ? b.rodadas : l.rodadas]);
       return { ok: true };
     }
     case 'passar': {
